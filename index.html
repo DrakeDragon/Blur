@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>BLUR — Speed Reading Academy</title>
+<style>
+:root{--c:#19e6ff;--m:#ff2bd6;--bg:#0a0e17;--card:#131a2b;--tx:#e8f0ff;--dim:#8a97b5;--ok:#3dff9a;--bad:#ff5470}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));min-height:100vh}
+h1{margin:6px 0 2px;font-size:30px;letter-spacing:1px}
+h1 b{color:var(--c)} h1 i{color:var(--m);font-style:normal}
+h2{margin:4px 0;font-size:20px}
+p{line-height:1.5;margin:8px 0}
+.sub{color:var(--dim);font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border:1px solid #1f2a44}
+.card.hl{border-color:var(--m)}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:700;margin:10px 0;color:#04101a;background:var(--c);cursor:pointer}
+.btn.m{background:var(--m);color:#fff}.btn.g{background:#1b2540;color:var(--tx)}.btn.sm{padding:10px;font-size:14px}
+.btn[disabled]{opacity:.35}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:46px;font-weight:800;line-height:1}
+.c{color:var(--c)}.m{color:var(--m)}.ok{color:var(--ok)}
+.bar{height:10px;background:#1b2540;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--m))}
+.txt{position:relative;height:56vh;overflow:hidden;font-size:var(--fs,21px);line-height:1.75;padding:8px 4px}
+.txt span{padding:2px 1px;border-radius:5px;transition:color .15s}
+.txt span.on{background:var(--c);color:#04101a}.txt span.past{color:#56627f}
+.rsvp{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:40px;font-weight:700;font-family:ui-monospace,Menlo,monospace;height:36vh;border-top:2px solid #1f2a44;border-bottom:2px solid #1f2a44;margin:20px 0}
+.rsvp .l{text-align:right}.rsvp .p{color:var(--m)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border-radius:12px;border:2px solid #1f2a44;background:#101830;color:var(--tx);font-size:16px}
+.opt.ok{border-color:var(--ok);background:#0f2a22}.opt.no{border-color:var(--bad);background:#2a1019}
+.cd{font-size:120px;font-weight:900;text-align:center;margin-top:12vh;color:var(--m)}
+.flash{font-size:34px;font-weight:700;text-align:center;height:30vh;display:flex;align-items:center;justify-content:center;color:var(--c)}
+.tog{display:flex;background:#1b2540;border-radius:12px;padding:4px;margin-top:4px}
+.tog button{flex:1;border:0;padding:10px 4px;border-radius:9px;background:none;color:var(--dim);font-weight:700;font-size:14px}
+.tog button.a{background:var(--c);color:#04101a}
+.stg{display:flex;align-items:center;gap:12px;padding:14px;margin:8px 0;border-radius:14px;background:var(--card);border:1px solid #1f2a44;width:100%;color:var(--tx);text-align:left;font-size:16px}
+.stg.cur{border-color:var(--m)}.stg.lock{opacity:.4}
+.stg .ic{font-size:26px;width:34px;text-align:center}
+.grid{display:grid;gap:8px;margin:16px 0}
+.cell{aspect-ratio:1;border:2px solid #1f2a44;background:#101830;color:var(--tx);border-radius:12px;font-size:26px;font-weight:700}
+.cell.ctr{border-color:var(--m)}.cell.done{opacity:.2}
+.hum{text-align:center;color:var(--m);font-size:14px;margin-top:10px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.scan{font-size:19px;line-height:2;margin:12px 0}
+.scan span{padding:3px 6px;margin:2px;display:inline-block;border-radius:8px;background:#101830}
+.toast{position:fixed;left:16px;right:16px;top:16px;max-width:488px;margin:auto;background:var(--m);color:#fff;padding:14px;border-radius:14px;font-weight:700;z-index:9;text-align:center}
+.lesson p{font-size:15.5px}
+.bdg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.bd{padding:10px;border-radius:12px;background:#101830;font-size:13px}.bd.on{border:1px solid var(--m)}.bd.off{opacity:.4}
+textarea{width:100%;height:30vh;background:#101830;color:var(--tx);border:2px solid #1f2a44;border-radius:12px;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text;font-family:inherit}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#1b2540;font-size:13px;margin:2px}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.dt{width:16px;height:16px;border-radius:50%;background:#1b2540}.dt.on{background:linear-gradient(135deg,var(--c),var(--m))}
+details.card summary{font-weight:700;font-size:17px;cursor:pointer;list-style:none}details.card[open] summary{margin-bottom:8px}
+details p,details li{font-size:15px;line-height:1.55}details ul{padding-left:20px;margin:6px 0}
+.wk{border-left:3px solid #1f2a44;padding-left:12px;margin:12px 0}.wk.now{border-color:var(--m)}
+svg{width:100%;height:90px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const KEY='blur_speedread_v2';
+const def=()=>({target:200,bestEff:0,xp:0,streak:0,last:'',hist:[],seen:[],dr:{eye:1,sch:1,scan:1,sense:1},style:'pacer',base:false,stage:0,clr:[0,0,0,0,0,0,0,0],tier:'auto',done:false,badges:[],day:{d:'',reads:0,dr:{eye:0,sch:0,scan:0,sense:0},done:false},fs:21,long:false,perfect:0,ownReads:0,ownWpm:0,own:'',seenIntro:false,reads:0,words:0,secs:0,planDays:0,days:[],longReads:0,flashReads:0,t4Reads:0,lvl:1,backed:false});
+function load(){
+  let s=def();
+  try{
+    const v2=JSON.parse(localStorage.getItem(KEY));
+    if(v2){return Object.assign(s,v2,{dr:Object.assign(s.dr,v2.dr||{})})}
+    const v1=JSON.parse(localStorage.getItem('blur_speedread_v1'));
+    if(v1){['target','bestEff','xp','streak','last','hist','style','base'].forEach(k=>{if(v1[k]!==undefined)s[k]=v1[k]});s.dr.eye=v1.dl||1;s.seen=[]}
+  }catch(e){}
+  return s;
+}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const r5=n=>Math.round(n/5)*5;
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+function bumpStreak(){
+  const t=today();
+  if(!S.days.includes(t)){S.days.push(t);if(S.days.length>90)S.days.shift()}
+  if(S.last===t)return;
+  const yd=new Date();yd.setDate(yd.getDate()-1);
+  S.streak=(S.last===dstr(yd))?S.streak+1:1;S.last=t;
+}
+function toast(t){const n=document.querySelectorAll('.toast').length,d=document.createElement('div');d.className='toast';d.style.top=(16+n*64)+'px';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
+
+const RANKS=[[0,'Snail','🐌'],[150,'Tortoise','🐢'],[200,'Walker','🚶'],[250,'Jogger','🏃'],[300,'Sprinter','⚡'],[375,'Racer','🏎️'],[450,'Jet','✈️'],[525,'Speed Demon','👹']];
+const rank=w=>{let r=RANKS[0];for(const x of RANKS)if(w>=x[0])r=x;return r};
+const TIERS={1:'Easy stories',2:'Everyday facts',3:'Dense nonfiction',4:'Expert / technical'};
+const TIPS=[
+ 'Stop "saying" every word in your head. Hum quietly or count 1-2-3 to crowd out the inner voice.',
+ 'Never go backwards. Re-reading feels safe but wastes about a third of your reading time.',
+ 'Read in chunks: group 2-4 words as one picture, like reading a road sign.',
+ 'Comprehension beats speed. Your score is EFFECTIVE WPM: speed multiplied by what you understood.',
+ 'Before reading, ask what you want to learn. Reading with a purpose boosts both speed and memory.',
+ 'On paper, use a finger or pen as a pacer. It keeps your eyes from wandering.',
+ 'Soften your gaze and let the words around your focus point blur into view.',
+ 'Slow down after a miss. The game does it for you, that is the system working.',
+ 'Ten focused minutes a day beats one long weekend session.',
+ 'Experts shift gears: fast through familiar ideas, slow for dense or new ones.'
+];
+
+/* ---------- THE COURSE ---------- */
+const ST=[
+{t:'Wake Up Your Eyes',ic:'👀',tier:1,goal:150,dr:{t:'eye',l:2},style:'pacer',chunk:1,
+ les:['Slow readers share three habits: they <b>re-read</b> (called regression), they <b>say every word in their head</b> (subvocalization), and they <b>see one word at a time</b>. This course fixes all three, one stage at a time.',
+ 'Stage 1 fixes habit #1. Your eyes are only allowed to move <b>forward</b>. Let the glowing highlight lead you and rest your eyes on it. If you miss something, let it go. Your brain fills gaps better than you expect.',
+ 'Don\'t worry about speed yet. Follow the highlight, answer the questions, and the game will find your pace.']},
+{t:'Quiet the Voice',ic:'🤫',tier:1,goal:200,dr:{t:'eye',l:3},style:'pacer',chunk:2,hum:true,
+ les:['The inner voice reads at speaking speed, about 150 words a minute. To read faster, you must understand words <b>without</b> sounding them out.',
+ 'Trick: <b>hum quietly</b> (mmm-mmm-mmm) or tap a steady beat while you read. Your voice box can\'t do two jobs, so the inner narrator fades. It feels strange at first. Your comprehension will surprise you.',
+ 'The pacer now moves in 2-word chunks. Hum and watch.']},
+{t:'See Chunks, Not Words',ic:'🧩',tier:2,goal:250,dr:{t:'eye',l:5},style:'pacer',chunk:3,
+ les:['Fast readers don\'t read word by word. Their eyes jump along the line and <b>take in 3-4 words per glance</b>. Each glance is called a fixation.',
+ 'The Eye-Span drill flashes a phrase for a split second. The more words you can grab in one look, the fewer fixations you need per line, and the faster you read.',
+ 'Do the drill daily. It\'s the single best muscle-builder in this course. The pacer now highlights 3 words at a time.']},
+{t:'Widen Your Vision',ic:'🔭',tier:2,goal:300,dr:{t:'sch',l:5},style:'pacer',chunk:3,
+ les:['Your eyes see far more than the one word you stare at. Training <b>peripheral vision</b> lets you catch the next words before you arrive.',
+ 'The Schulte table drill: find the numbers 1, 2, 3... in order, but keep your eyes locked on the <b class="m">pink center cell</b>. Use the corner of your vision to spot each number.',
+ 'Hard at first, then suddenly natural. Keep a soft, wide gaze when reading too.']},
+{t:'Flash Reading',ic:'⚡',tier:3,goal:375,dr:{t:'eye',l:8},style:'flash',chunk:1,
+ les:['Now meet <b>RSVP</b>: words flash one at a time in the same spot. Your eyes never move, so re-reading is <b>impossible</b> and your eyes rest on the focus letter.',
+ 'The <b class="m">pink letter</b> is the optimal recognition point, the spot where the brain identifies a word fastest. Stare at that spot, and let words land.',
+ 'It feels fast because it IS faster: no eye movement cost. Dense text, so stay relaxed.']},
+{t:'Read With a Mission',ic:'🎯',tier:3,goal:425,dr:{t:'eye',l:10},style:'either',chunk:3,preview:true,
+ les:['Experts never read blind. They <b>preview</b> first: what do I want from this text? A mission turns your brain into a search engine that hunts for the answer.',
+ 'From now on, you\'ll see the first question <b>before</b> each passage. Read to find it, while still absorbing the rest.',
+ 'Use either reading style. Pick what suits you in the home settings.']},
+{t:'Hunt & Skim',ic:'🦅',tier:4,goal:475,dr:{t:'scan',l:4},style:'either',chunk:4,preview:true,
+ les:['Real experts <b>shift gears</b>: cruise through familiar or filler words, slow down for new ideas and numbers.',
+ 'The Scan drill trains this: a block of words, one target. Spot it fast without reading everything. That\'s skimming, a skill on its own.',
+ 'Expert-tier texts are dense and abstract. Aim to catch the main idea of each sentence rather than every detail.']},
+{t:'Mastery',ic:'👑',tier:4,goal:525,dr:{t:'eye',l:12},style:'either',chunk:4,preview:true,
+ les:['The last stage is about <b>consistency</b>. Sustain your speed on the hardest texts with real understanding.',
+ 'Keep practising 10 minutes a day. Skills fade without use, and review a week later will show how much stuck.',
+ 'Clear this stage to earn the Expert title. After that, free practice at Tier 4 keeps pushing your ceiling.']}
+];
+
+/* ---------- PASSAGES (tier 1 easy ... tier 4 expert) ---------- */
+const P=[
+/* TIER 1 */
+{tier:1,t:'Honeybees',x:`A honeybee colony works like a single creature made of thousands of parts. One queen lays up to two thousand eggs a day during the summer, while tens of thousands of workers handle everything else. Young workers clean the hive and feed the larvae. Older ones guard the entrance. Only the oldest bees leave to gather nectar and pollen. When a forager finds a rich patch of flowers, she returns and performs a waggle dance. The angle of the dance relative to vertical shows the direction of the flowers compared to the sun, and the length of the waggle shows the distance. Nectar is passed from bee to bee and fanned with wings until it thickens into honey.`,
+ q:[['What does the angle of the waggle dance show?','The direction of the flowers compared to the sun','The age of the forager','The size of the colony','The weather outside'],['Which bees leave the hive to gather nectar?','The oldest bees','The youngest bees','Only the queen','The guards at the entrance'],['How does nectar turn into honey?','It is fanned with wings until it thickens','It is boiled by the queen','It is frozen overnight','It is mixed with water']]},
+{tier:1,t:'The Lost Key',x:`Maya turned out her pockets twice. The key was gone. The bus left in five minutes, and without the key she could not lock the shop. She retraced her steps: the bakery, the bench, the corner where she had stopped to pet a friendly dog. Nothing. At last she sat down on the curb and laughed. Her scarf had a small pocket she never used, and there, at the very bottom, was the key, wrapped in a tissue. She locked the shop and ran to the stop just in time to watch the bus pull away.`,
+ q:[['Where was the key?','In a pocket of her scarf','Under the bench','At the bakery','In the dog\'s collar'],['Why did Maya need the key?','To lock the shop','To start the bus','To open the bakery','To feed the dog'],['What happened to the bus?','It left without her','She caught it','It broke down','It was cancelled']]},
+{tier:1,t:'Penguins',x:`Emperor penguins live in Antarctica, the coldest place on Earth. Each winter, the female lays a single egg and passes it carefully to the male. Then she walks to the sea to feed. The male balances the egg on his feet, under a warm flap of skin. For about two months, the males huddle together in huge groups, taking turns standing on the cold outer edge. They eat nothing the whole time. When the females return, they bring food for the newly hatched chicks.`,
+ q:[['Where do emperor penguins live?','Antarctica','The Arctic','Australia','Alaska'],['Who balances the egg on his feet?','The male','The female','The chick','Nobody, it sits on ice'],['How do the males stay warm?','They huddle and take turns on the edge','They dig underground','They dive in the sea','They sleep in caves']]},
+{tier:1,t:'Why Cats Purr',x:`Cats purr when they are happy, but that is not the only time. Kittens purr to tell their mother they are fine. Adult cats may also purr when they are nervous, hurt, or even giving birth. Scientists think the sound may help cats calm themselves. The purr comes from muscles in the voice box that twitch about twenty-five times a second or more. The vibration is low and steady, and some researchers believe it may help bones and tissue heal. Cats purr while breathing in and out, which makes the sound continuous.`,
+ q:[['Why do kittens purr?','To tell their mother they are fine','To ask for food only','To scare enemies','To warm up'],['Where does the purr come from?','Muscles in the voice box','The stomach','The tail','The whiskers'],['When else might adult cats purr?','When nervous or hurt','Only when sleeping','Never','Only outdoors']]},
+{tier:1,t:'Sourdough',x:`Sourdough bread rises without commercial yeast. Instead, bakers keep a starter, a mixture of flour and water that is home to wild yeast and friendly bacteria. The yeast makes carbon dioxide, which makes the dough rise, while the bacteria produce acids that give sourdough its tangy flavor. A starter must be fed regularly with fresh flour and water, or the microbes run out of food. Some starters are kept going for decades and passed between families. Sourdough often takes twelve hours or more, because wild yeast works slowly.`,
+ q:[['What gives sourdough its tangy flavor?','Acids from bacteria','Added vinegar','Burnt sugar','Extra salt'],['Why must a starter be fed?','Microbes need food','To keep it warm','To make it sweeter','To change its color'],['How long does sourdough often take?','Twelve hours or more','Thirty minutes','Two hours','One week']]},
+{tier:1,t:'A Day at the Market',x:`Leo woke before dawn to help his grandfather load the truck. They carried crates of peaches, tomatoes, and corn to the farmers market, arriving just as the sun came up. By eight o'clock the first customers arrived, and by noon almost everything was sold. Leo's job was to count the change. At the end of the day, his grandfather handed him one perfect peach and said that the best fruit always goes to the one who helped bring it in.`,
+ q:[['What did they carry to the market?','Peaches, tomatoes and corn','Apples and bread','Eggs and milk','Flowers and honey'],['What was Leo\'s job?','Counting the change','Driving the truck','Picking the fruit','Setting prices'],['What did his grandfather give him?','A peach','Some money','A new hat','A basket of corn']]},
+{tier:1,t:'Octopus',x:`The octopus is one of the most intelligent animals without a backbone. It has about five hundred million neurons, and roughly two thirds of them are in its arms rather than its head, so each arm can taste, touch, and make simple decisions on its own. Octopuses can solve puzzles, open jars from the inside, and learn by watching others. They also change color in a fraction of a second, using thousands of pigment cells in the skin, to hide from predators. Most octopuses live only one to two years.`,
+ q:[['Where are most of an octopus\'s neurons?','In its arms','In its head','In its eyes','In its skin'],['How long do most octopuses live?','One to two years','Ten years','Thirty years','Five years'],['How do they change color?','Pigment cells in the skin','Eating colorful food','Sunlight only','Special shells']]},
+{tier:1,t:'Coffee',x:`According to legend, coffee was discovered in Ethiopia when a goat herder noticed his goats dancing after eating red berries from a certain shrub. Whether or not the story is true, coffee was being brewed in Yemen by the fifteenth century, where monks drank it to stay awake during night prayers. From there it spread through the Ottoman Empire, and coffeehouses became popular places to talk, play chess, and hear news. Today coffee is grown in a belt around the equator, with Brazil producing the largest share of the world's supply.`,
+ q:[['Where was coffee said to be discovered?','Ethiopia','Turkey','Vienna','Brazil'],['Why did monks in Yemen drink it?','To stay awake at night prayers','To cure illness','To celebrate harvest','To warm up'],['Which country produces the most coffee?','Brazil','Ethiopia','Italy','Yemen']]},
+/* TIER 2 */
+{tier:2,t:'Tides',x:`Tides are caused mainly by the Moon's gravity pulling on Earth's oceans. The side of Earth facing the Moon feels the strongest pull, so water bulges toward it. A second bulge forms on the opposite side, because Earth itself is pulled slightly more than the far water. As Earth rotates, a given coastline passes through both bulges each day, which is why most places have two high tides and two low tides about every twenty-four hours and fifty minutes. The Sun also affects the tides. When the Sun, Moon, and Earth line up during new and full moons, their pulls combine and create unusually large tides called spring tides. In the Bay of Fundy in Canada, the water can rise more than fifty feet.`,
+ q:[['What mainly causes tides?','The Moon\'s gravity','Strong winds','Ocean currents','Earth\'s magnetic field'],['When do spring tides occur?','When the Sun, Moon and Earth line up','When the Moon is at a right angle to the Sun','Only in the spring season','During storms'],['Where can water rise more than fifty feet?','The Bay of Fundy in Canada','The Gulf of Mexico','The Baltic Sea','The coast of Florida']]},
+{tier:2,t:'Sleep',x:`During sleep the brain is far from idle. It cycles through stages roughly every ninety minutes, moving from light sleep into deep sleep and then into REM sleep, when most vivid dreaming occurs. Deep sleep dominates the first half of the night and appears to help the body repair tissue and clear waste from the brain. REM sleep becomes longer toward morning and seems to help with emotional processing and creative problem solving. Memory also benefits. Experiences from the day are replayed and strengthened. Cutting sleep short, even by an hour or two, can reduce attention and slow reaction time. Most adults need seven to nine hours, though individual needs vary.`,
+ q:[['About how long is one sleep cycle?','Ninety minutes','Thirty minutes','Three hours','Twelve minutes'],['Which stage dominates the first half of the night?','Deep sleep','REM sleep','Light dozing','Dreaming'],['How many hours do most adults need?','Seven to nine','Four to five','Ten to twelve','Five to six']]},
+{tier:2,t:'Lighthouses',x:`Before satellites and radar, lighthouses kept ships away from rocks. A lighthouse needs to be tall so its light can be seen over the curve of the Earth, and it is often built on a point of land that sailors must avoid. The key invention was the Fresnel lens, developed by French physicist Augustin-Jean Fresnel in the 1820s. Instead of one thick piece of glass, it uses rings of prisms that bend light into a single powerful beam. Each lighthouse flashes in its own pattern, so sailors can identify which one they are seeing and figure out their position on a chart. Keepers once climbed hundreds of steps each night to trim wicks, refill oil, and wind the clockwork that turned the lens.`,
+ q:[['Why does each lighthouse flash in its own pattern?','So sailors can identify it','To save energy','To warn about storms','To attract fish'],['What does a Fresnel lens use?','Rings of prisms','A single thick glass ball','Mirrors on a rope','Colored water'],['What did keepers wind each night?','The clockwork that turned the lens','The ship\'s anchor','The foghorn','The front door']]},
+{tier:2,t:'Volcanoes',x:`Volcanoes form where molten rock, called magma, finds a path to the surface. Most sit along the edges of tectonic plates. Around the Pacific Ocean, a chain known as the Ring of Fire holds about three quarters of the world's active volcanoes. Some eruptions are gentle. In Hawaii, thin runny lava flows slowly downhill, giving people time to move away. Others are explosive. When thick magma traps gas, pressure builds until it blasts out ash, rock, and hot gas. The 1980 eruption of Mount St. Helens in Washington State blew off the top of the mountain. Yet volcanic soil is rich in minerals, which is why farmers have always lived near the danger.`,
+ q:[['What share of active volcanoes are in the Ring of Fire?','About three quarters','About one tenth','Nearly all','About half'],['What is Hawaiian lava like?','Thin and runny','Thick and sticky','Cold and hard','Dry and powdery'],['Why do farmers live near volcanoes?','The soil is rich in minerals','The land is cheap','It stays warm all year','Eruptions are never dangerous']]},
+{tier:2,t:'Heat Islands',x:`Cities are usually warmer than the countryside around them, a pattern called the urban heat island effect. Dark roads and rooftops absorb sunlight and release it slowly after dark, so city nights stay warm. Concrete and asphalt also hold heat far better than soil and plants do. Trees and grass cool the air by releasing water vapor, but cities have less greenery. Tall buildings can block wind and trap heat in narrow streets, and air conditioners, cars, and factories add waste heat. On a calm summer evening, a large city can be several degrees warmer than nearby farmland. Planners fight the effect with light-colored roofs, street trees, and green roofs covered with plants.`,
+ q:[['Why do plants help cool the air?','They release water vapor','They block the Sun completely','They absorb heat like metal','They make wind'],['Which materials hold heat well?','Concrete and asphalt','Soil and grass','Wood and cloth','Snow and ice'],['Which is a planner\'s solution?','Light-colored roofs','Darker roads','More parking lots','Taller glass towers']]},
+{tier:2,t:'Time Zones',x:`Before railroads, every town set its clocks by the sun, so noon in one city could differ by several minutes from noon in the next. That was fine while travel was slow. But trains turned the differences into a scheduling nightmare. In 1883, North American railroads adopted standard time zones, and countries gradually followed. Today the Earth is divided into about twenty-four main zones, each roughly fifteen degrees of longitude wide, because the planet turns 360 degrees every day. Politics bends the lines, though. China, which spans five geographic zones, uses a single official time, while some regions use offsets of thirty or forty-five minutes.`,
+ q:[['Why were standard time zones created?','Trains made local times confusing','To help farmers','Because of satellites','To end daylight saving'],['About how wide is each main zone?','Fifteen degrees of longitude','One degree','Ninety degrees','Five miles'],['How many official times does China use?','One','Five','Twenty-four','Two']]},
+{tier:2,t:'Coral Reefs',x:`Coral reefs cover less than one percent of the ocean floor, yet they shelter about a quarter of all marine species. A reef is built by tiny animals called polyps, which form hard skeletons of limestone. Many polyps host algae living inside their tissue. The algae use sunlight to make food, and in return the coral gets most of its energy and its bright colors. When the water gets too warm, the coral expels the algae and turns white, a process called bleaching. Bleached coral is not dead yet, but it is starving, and it may die if cooler water does not return soon.`,
+ q:[['How much of the ocean floor do reefs cover?','Less than one percent','About a quarter','Half','Ten percent'],['What do algae give the coral?','Food energy and color','Protection from sharks','Limestone','Oxygen only'],['What is bleaching?','Coral expels its algae and turns white','Coral grows too fast','Sunlight breaks the skeleton','Fish eat the coral']]},
+{tier:2,t:'The Bicycle',x:`The modern bicycle took decades to get right. Early versions in the 1810s had no pedals, so riders pushed along with their feet. In the 1860s, pedals were attached to the front wheel, and makers built enormous front wheels to go faster, producing the high-wheeler, which was fast but dangerous. The breakthrough came in the 1880s with the safety bicycle, which had two equal wheels and a chain connecting the pedals to the rear wheel. Add the air-filled rubber tire, invented by John Dunlop in 1888, and cycling exploded in popularity. Bicycles even gave many women new freedom of movement.`,
+ q:[['What did the earliest bicycles lack?','Pedals','Wheels','Handlebars','Seats'],['What connects the pedals to the rear wheel?','A chain','A belt of leather','A rod','A spring'],['Who invented the air-filled tire?','John Dunlop','James Watt','Karl Benz','Henry Ford']]},
+{tier:2,t:'Recycling',x:`Recycling saves materials and energy, but it only works when sorted well. Aluminum is the champion: recycling a can uses about ninety-five percent less energy than making a new one from ore. Glass can be recycled endlessly without losing quality. Paper fibers shorten each time, so paper can be recycled only five to seven times. Plastics are the hardest, since there are many types and mixing them lowers quality; most plastic is never recycled at all. Contamination, such as food on a pizza box, can ruin a whole batch.`,
+ q:[['Which material saves the most energy when recycled?','Aluminum','Paper','Plastic','Cardboard'],['How many times can paper be recycled?','Five to seven','Unlimited','Once','Hundreds'],['Why are plastics hard to recycle?','There are many types that cannot be mixed','They melt too easily','They are too heavy','They are very cheap']]},
+/* TIER 3 */
+{tier:3,t:'The Printing Press',x:`Around 1440, a German goldsmith named Johannes Gutenberg combined several existing ideas into a printing system that changed Europe. He built movable metal type, letters cast individually so that they could be arranged into pages, then reused. He adapted a screw press, similar to those used for wine and olive oil, and developed an oil-based ink that stuck to metal. Before this, books were copied by hand, which took months and made them extremely expensive. A printer could now produce hundreds of identical copies. Within fifty years, millions of books had been printed across Europe. Literacy rose, ideas spread faster, and scientists could share and compare their findings. The Gutenberg Bible, finished in the 1450s, is the most famous early product of the press.`,
+ q:[['What was Gutenberg\'s original trade?','Goldsmith','Farmer','Monk','Sailor'],['What did he adapt for his press?','A screw press','A water wheel','A loom','A windmill'],['What kind of ink did he develop?','Oil-based','Water-based','Berry juice','Soot and milk']]},
+{tier:3,t:'Compound Interest',x:`Compound interest means earning interest on your interest. Suppose you invest one thousand dollars at seven percent a year. After the first year you have one thousand seventy dollars. In the second year, you earn seven percent on the full one thousand seventy, not just the original thousand, so you gain a little more. The extra amounts seem small at first, but they snowball over time. At that rate, money roughly doubles every ten years. That is why starting early matters more than investing large sums later. The same math works against borrowers, since unpaid debt on a credit card grows the same way, only faster, because the rates are often above twenty percent.`,
+ q:[['How often does money roughly double at seven percent?','Every ten years','Every year','Every thirty years','Every two years'],['What matters more, according to the passage?','Starting early','Saving huge sums late','Picking lucky stocks','Spending less on food'],['Why does credit card debt grow fast?','Rates are often above twenty percent','It is taxed twice','Banks charge monthly rent','It never compounds']]},
+{tier:3,t:'Bridges',x:`Engineers choose among three basic bridge types based on the distance to cross. A beam bridge is simply a flat span resting on supports, and it works well for short gaps. An arch bridge curves upward, pushing the load outward and down into its end supports, so the stones or steel are squeezed rather than stretched. For long gaps, engineers use suspension bridges, where the deck hangs from vertical cables attached to two massive main cables draped over tall towers. The Golden Gate Bridge, which opened in 1937, has a main span of 4,200 feet. A suspension bridge sways slightly in the wind, so it must be designed to move without breaking. In 1940 the Tacoma Narrows Bridge twisted itself apart in a moderate wind, a failure that changed how engineers test designs.`,
+ q:[['Which bridge type suits short gaps?','Beam','Suspension','Floating','Arch'],['How does an arch carry its load?','Parts are squeezed','Parts are stretched','Cables hold it up','Water supports it'],['What happened to Tacoma Narrows in 1940?','It twisted apart in wind','It was struck by a ship','It was demolished','It sank into mud']]},
+{tier:3,t:'Supply and Demand',x:`Prices in a market economy are shaped by two forces. Supply is how much of a product sellers offer at each price, while demand is how much buyers want at each price. When a price rises, sellers are eager to produce more, but buyers tend to buy less. The price where the two meet, called the equilibrium, is the point at which the quantity buyers want equals the quantity sellers offer. If a frost destroys orange crops, supply shrinks and the price climbs until enough buyers drop out to match what remains. If a new fad makes people crave a product, demand grows and prices rise until producers catch up. Real markets rarely sit at perfect balance, however. Information, regulations, and habits push prices around constantly, which is why the model is a useful guide rather than a precise forecast.`,
+ q:[['What is the equilibrium price?','Where quantity wanted equals quantity offered','The lowest price a seller accepts','The price set by government','The highest price ever paid'],['What does a frost on orange crops do?','Shrinks supply and raises the price','Raises demand','Lowers prices','Has no effect'],['Why is the model only a "guide"?','Real markets are rarely perfectly balanced','Buyers ignore prices','Sellers set prices randomly','It was proven wrong']]},
+{tier:3,t:'The Scientific Method',x:`The scientific method is less a fixed recipe than a habit of testing ideas against evidence. It usually begins with an observation that raises a question. The scientist proposes a hypothesis, a tentative explanation that makes predictions that could turn out wrong. That last point matters: a claim that no observation could ever contradict is not scientifically useful. Experiments are designed to test the predictions while controlling other variables, so that any difference can be traced to the factor being studied. Results are then shared so other researchers can repeat the work. Replication is essential because a single result might come from chance, bias, or error. When many independent tests agree, an idea may become a theory, which in science means a well-supported explanation, not a guess.`,
+ q:[['What is a hypothesis?','A tentative explanation that makes testable predictions','A proven fact','A random guess','A final law of nature'],['Why does replication matter?','One result might come from chance, bias or error','It makes papers longer','It is required by law','It saves money'],['What does "theory" mean in science?','A well-supported explanation','A hunch','An untested idea','A personal opinion']]},
+{tier:3,t:'Antibiotic Resistance',x:`Antibiotics transformed medicine after penicillin entered widespread use in the 1940s, turning once-deadly infections into treatable ones. But bacteria reproduce rapidly, and any population contains random variation. When an antibiotic is used, most bacteria die, but a few with chance mutations that help them survive remain, and these multiply into a population the drug no longer controls. The more often antibiotics are used, including when unnecessary or when a course is stopped partway, the more chances resistant strains have to spread. Bacteria can even pass resistance genes to unrelated species. Health agencies warn that this threatens routine surgery and cancer treatment, which rely on antibiotics to prevent infection. Responses include using antibiotics only when needed, limiting their use in livestock, and developing new drugs.`,
+ q:[['Why does resistance spread?','Surviving bacteria multiply','Antibiotics cause mutations on purpose','Bacteria learn from patients','Drugs expire quickly'],['What does resistance threaten?','Routine surgery and cancer treatment','Vaccines for children','Dental cleaning','Hospital food'],['Which response is mentioned?','Limiting use in livestock','Banning all hospitals','Stopping all research','Using more antibiotics']]},
+{tier:3,t:'The Industrial Revolution',x:`Beginning in Britain in the late eighteenth century, the Industrial Revolution shifted production from hand tools in homes and small workshops to machines in factories. Several factors converged: abundant coal, capital from overseas trade, a growing population, and inventions such as James Watt's improved steam engine. Textiles led the way; mechanized spinning and weaving allowed a single factory to outproduce thousands of home workers. Railways, built from the 1820s, linked mines, mills, and ports. Cities swelled as people left farms for factory jobs, often living in crowded, polluted conditions. Living standards for ordinary people did not clearly rise for decades, and children worked long hours before reforms limited child labor. Over the long term, however, productivity growth made possible far higher incomes and longer lives.`,
+ q:[['Where did the Industrial Revolution begin?','Britain','France','The United States','Germany'],['Which industry led the way?','Textiles','Shipbuilding','Banking','Printing'],['What happened to ordinary living standards at first?','They did not clearly rise for decades','They doubled quickly','They collapsed forever','They were unchanged by factories']]},
+{tier:3,t:'Plate Tectonics',x:`Earth's outer shell is broken into about a dozen large plates and many smaller ones, which drift over the hotter, softer mantle beneath at roughly the speed fingernails grow. Where plates pull apart, as along the Mid-Atlantic Ridge, molten rock rises to form new crust. Where they collide, one may slide under the other in a process called subduction, producing deep ocean trenches and volcanoes. When continents collide, neither sinks easily, so the crust crumples upward into mountain ranges such as the Himalayas, which are still rising. At transform boundaries, like the San Andreas Fault in California, plates grind sideways, and the stress that builds is released as earthquakes. The theory, widely accepted only in the 1960s, explained decades of puzzling evidence, including matching fossils on separate continents.`,
+ q:[['How fast do plates move?','About as fast as fingernails grow','A mile a day','Faster than a car','Too slow to ever measure'],['How were the Himalayas formed?','Two continents collided','A volcano erupted','Glaciers piled up rock','An asteroid hit'],['What happens at a transform boundary?','Plates grind sideways causing earthquakes','New crust forms','One plate dives under another','Plates stay still']]},
+/* TIER 4 */
+{tier:4,t:'Cognitive Biases',x:`Human judgment relies on mental shortcuts, or heuristics, that usually work well but fail in predictable ways. Confirmation bias leads people to seek and favor information that matches what they already believe, while discounting evidence that does not. Anchoring means that an initial number, even an arbitrary one, pulls later estimates toward it; negotiators exploit this by naming the first price. The availability heuristic makes events that are easy to recall, such as plane crashes in the news, seem more common than quieter but deadlier risks like heart disease. Perhaps most troubling is the bias blind spot: people readily see these errors in others yet rate themselves as less biased than average. Researchers therefore recommend structural remedies instead of mere awareness, such as considering the opposite, using checklists, and gathering independent estimates before group discussion. These reduce reliance on intuition at precisely the moments when it is least trustworthy.`,
+ q:[['What is anchoring?','An initial number pulls later estimates toward it','Preferring familiar brands','Avoiding all numbers','Forgetting recent events'],['What is the bias blind spot?','Seeing biases in others but not in yourself','Being unable to see colors','Ignoring all evidence','Remembering only good news'],['Which remedy do researchers recommend?','Structural methods like checklists','Simply being aware of bias','Trusting intuition more','Avoiding groups entirely']]},
+{tier:4,t:'How GPS Works',x:`Global positioning relies on a constellation of satellites, each carrying an extremely precise atomic clock and continuously broadcasting its position and the time of transmission. A receiver on the ground measures how long each signal took to arrive; multiplying that delay by the speed of light gives its distance from that satellite. With one distance, the receiver could be anywhere on a sphere; with three, the position narrows to two points, one of which is typically absurd. A fourth satellite is needed because the receiver's own cheap clock is inaccurate, and a timing error of a single microsecond translates into a position error of about three hundred meters. The fourth measurement lets the receiver solve for its clock error as well. Relativity also matters: satellite clocks tick faster because of weaker gravity yet slower because of their speed, and engineers correct for the net drift of roughly thirty-eight microseconds per day.`,
+ q:[['Why is a fourth satellite needed?','To correct the receiver\'s clock error','To increase signal strength','To cover more area','To check the weather'],['What does a one-microsecond timing error cause?','About three hundred meters of error','About one meter of error','No error at all','A signal loss'],['What do engineers correct for?','Relativity effects on the satellite clocks','Magnetic storms only','Cloud cover','Phone battery use']]},
+{tier:4,t:'The Prisoner\'s Dilemma',x:`The prisoner's dilemma is a classic puzzle in game theory showing why rational individuals may fail to cooperate even when cooperation would benefit them all. Two suspects are interrogated separately. If both stay silent, each receives a light sentence; if one betrays and the other stays silent, the betrayer goes free while the silent partner receives a heavy sentence; if both betray, each gets a moderately long sentence. Whatever the other does, betraying yields a better personal outcome, so betrayal is the dominant strategy, and both end up worse off than if they had cooperated. The structure appears in arms races, overfished waters, and price wars. Yet when the game is repeated indefinitely, cooperation can emerge. In computer tournaments in the 1980s, political scientist Robert Axelrod found that a simple strategy called tit for tat, which begins cooperatively and then copies the opponent's previous move, outperformed more elaborate rivals.`,
+ q:[['What is the dominant strategy?','Betray','Stay silent','Flip a coin','Negotiate'],['What does tit for tat do?','Cooperates first, then copies the opponent','Always betrays','Always cooperates','Chooses randomly'],['Why can cooperation emerge in repeated games?','Future consequences make trust pay off','Players become friends','Rules change','Penalties vanish']]},
+{tier:4,t:'Inflation',x:`Inflation is a sustained rise in the general level of prices, which erodes the purchasing power of money. Moderate inflation is considered normal; many central banks target around two percent annually, reasoning that a small positive rate gives room to cut interest rates during downturns and discourages hoarding cash. Causes are usually grouped into demand-pull, when spending outpaces the economy's capacity to produce, and cost-push, when higher input costs such as energy are passed on to consumers. Expectations matter as well: if workers and firms expect rising prices, they build those expectations into wages and contracts, which can make inflation self-reinforcing. Central banks respond chiefly by raising interest rates, making borrowing costlier and cooling demand, though the effects arrive with long and uncertain delays. The danger lies in both directions: hyperinflation destroys savings and trust, whereas deflation can trap an economy in falling spending and rising real debt burdens.`,
+ q:[['What inflation rate do many central banks target?','About two percent','About ten percent','Zero','About twenty percent'],['What is cost-push inflation?','Higher input costs passed on to consumers','Spending beyond capacity','Government printing money only','Falling wages'],['What is a danger of deflation?','Falling spending and heavier real debt','Too many jobs','Cheap energy forever','Rising wages']]},
+{tier:4,t:'Memory Consolidation',x:`Memories are not stored like files but are reconstructed each time they are retrieved. New experiences first rest in a fragile state supported by the hippocampus, a seahorse-shaped structure deep in the brain. Over hours and days, particularly during sleep, the hippocampus replays recent patterns of activity, gradually strengthening connections in the cortex so that the memory no longer depends on it. This process, called consolidation, explains why damage to the hippocampus can erase recent events while leaving distant childhood memories intact. Yet retrieval itself makes a memory briefly unstable again, a phase known as reconsolidation, during which it can be updated, strengthened, or distorted by new information. This is one reason eyewitness testimony can be unreliable: confident recollections may include details absorbed after the event. Spacing study sessions, testing yourself, and sleeping afterward all take advantage of these mechanisms.`,
+ q:[['What does the hippocampus do for new memories?','Supports them while they are fragile','Stores them forever','Deletes unimportant ones','Controls only movement'],['What is reconsolidation?','A retrieved memory becomes unstable and can be updated','Forgetting by age','Copying a memory exactly','Memories becoming permanent'],['Why can eyewitness testimony be unreliable?','Later information can blend into the memory','Witnesses always lie','Memories never change','Events are too fast']]},
+/* LONG READS (more reliable speed measurement, 5 questions) */
+{tier:1,long:true,t:'The Storm Night',x:`The wind began to howl just after supper. Nora and her little brother Ben pressed their noses to the window and watched the old oak bend like a bow. Then the lights flickered once, twice, and went out. "Don't worry," said their father, striking a match. He lit three candles and set them on the kitchen table. Ben pulled out a deck of cards, and they played until the thunder faded into a soft rain. Around ten o'clock a loud crack echoed from the yard. Nora grabbed a flashlight and found that a large branch had fallen across the garden gate, just missing her father's tomato plants. Everyone agreed it could have been much worse. In the morning, neighbors came out with saws and coffee, and by noon the branch was cut into firewood and stacked neatly beside the shed. Ben said it was the best storm he had ever seen, mostly because of the cards.`,
+ q:[['What bent in the wind?','The old oak','The garden gate','The shed','A flagpole'],['How did their father light the candles?','With a match','With a lighter','With a flashlight','With the stove'],['What did the children play?','Cards','Chess','Hide and seek','A video game'],['What fell across the garden gate?','A large branch','A ladder','A fence post','The oak tree'],['What happened to the branch?','It was cut into firewood','It was left there','It was sold','It was burned that night']]},
+{tier:1,long:true,t:'Why Leaves Change Color',x:`In spring and summer, leaves are green because they are full of chlorophyll, the chemical that captures sunlight to make food for the tree. Hidden beneath the green are other pigments, yellow and orange ones called carotenoids, which have been there all along. As autumn arrives, days grow shorter and cooler, and the tree begins to shut down its food factory. It stops making new chlorophyll, and the old green slowly breaks down. As the green fades, the yellows and oranges finally show through. Reds and purples are different. They come from pigments called anthocyanins, which many trees make fresh in autumn from sugars trapped in the leaves. Bright sunny days and cool nights tend to create the most vivid reds. Finally, the tree seals the base of each leaf, and the leaf drops. Before it falls, the tree pulls back many valuable nutrients to store in its branches and roots for the winter.`,
+ q:[['What makes leaves green?','Chlorophyll','Carotenoids','Anthocyanins','Sunlight alone'],['Which pigments are hidden beneath the green?','Yellow and orange ones','Red and purple ones','Blue ones','White ones'],['Where do the reds come from?','Pigments made fresh in autumn','Pigments hidden all year','Dead leaf tissue','Soil minerals'],['What weather creates the most vivid reds?','Sunny days and cool nights','Cloudy warm days','Heavy rain','Strong wind'],['What does the tree do before a leaf falls?','Pulls back nutrients to store','Turns it red on purpose','Waters it more','Wraps it in bark']]},
+{tier:2,long:true,t:'How Vaccines Work',x:`A vaccine teaches the immune system to recognize a germ without causing the full disease. It contains a harmless piece or weakened form of the germ, or instructions for making one piece of it. When the vaccine is given, immune cells spot the unfamiliar material and respond, producing antibodies, proteins that latch onto the invader. Just as important, the body creates memory cells that remain for years. If the real germ shows up later, these memory cells recognize it quickly and launch a fast, strong response, often stopping the infection before symptoms appear. Many vaccines need booster doses because protection can fade or because the first dose primes the response without maximizing it. Vaccines also protect people who cannot be vaccinated, such as newborns, through herd immunity: when enough of a community is immune, the germ struggles to find new hosts and spreads less. The first vaccine was developed by Edward Jenner in 1796, using cowpox to protect against smallpox, a disease that was declared eradicated in 1980.`,
+ q:[['What does a vaccine contain?','A harmless piece or weakened form of a germ','The full live disease','Only vitamins','Antibiotics'],['What remains in the body for years?','Memory cells','Weakened germs','Vaccine liquid','White blood cells only'],['Why are boosters often needed?','Protection can fade or the first dose only primes','The vaccine expires in the body','Germs get stronger','Doctors prefer it'],['Who does herd immunity help protect?','People who cannot be vaccinated','Only the vaccinated','Only adults','Animals only'],['Which disease was declared eradicated in 1980?','Smallpox','Cowpox','Measles','Polio']]},
+{tier:2,long:true,t:'The Deep Ocean',x:`Below about two hundred meters, sunlight fades, and below one thousand meters it vanishes completely. This dark zone covers most of the ocean's volume, making it the largest habitat on Earth. Pressure rises steadily with depth, adding about one atmosphere every ten meters, so at the bottom of the Mariana Trench, nearly eleven kilometers down, it is more than a thousand times the pressure at the surface. Temperatures hover just above freezing. Food is scarce, so many creatures are slow, small, and patient. Some, like the anglerfish, lure prey with a glowing organ. Others produce light to hide, a trick called counterillumination. Much of the food arrives as marine snow, a constant drift of dead plankton and waste falling from above. Around hydrothermal vents, however, life thrives on chemistry instead of sunlight: bacteria convert chemicals such as hydrogen sulfide into energy, and entire communities of tube worms and crabs depend on them. The deep sea remains one of the least explored places on Earth.`,
+ q:[['At what depth does sunlight vanish completely?','Below about one thousand meters','Below ten meters','Below fifty meters','Only at the very bottom'],['How strong is the pressure at the Mariana Trench?','Over a thousand times surface pressure','About double','About ten times','The same as the surface'],['What is marine snow?','Dead plankton and waste falling from above','Frozen seawater','Fish eggs','Ice from the poles'],['How do vent communities get energy?','Bacteria convert chemicals into energy','Sunlight reaches them','They eat marine snow only','Hot rocks feed them directly'],['How does the anglerfish catch prey?','It lures it with a glowing organ','It chases it at speed','It uses electricity','It digs traps']]},
+{tier:3,long:true,t:'The Placebo Effect',x:`A placebo is a treatment with no active ingredient, such as a sugar pill, yet people who receive one often report real improvements. This placebo effect is not simply imagination. Brain imaging shows that expectation can trigger measurable changes, including the release of natural pain-relieving chemicals called endorphins. The effect is strongest for subjective symptoms like pain, nausea, and fatigue, and much weaker for objective conditions such as a broken bone or the size of a tumor. The way a treatment is delivered matters too: larger pills, injections, and brand-name packaging can all produce stronger responses than small or plain ones. Because of this, well-designed medical trials give some volunteers a placebo, and neither the volunteers nor the researchers know who received what, a design called double-blind. Only if the real drug outperforms the placebo can it be considered effective. Ethically, the placebo raises hard questions. Doctors generally should not deceive patients, yet some studies find that even open-label placebos, given with honest explanations, can modestly reduce symptoms such as chronic back pain. Researchers stress, though, that placebos do not cure underlying disease, and relying on them instead of effective treatment can be dangerous.`,
+ q:[['What can expectation trigger in the brain?','Release of natural pain-relieving endorphins','Permanent healing of bones','Growth of new neurons only','Loss of memory'],['For which symptoms is the placebo effect strongest?','Subjective ones like pain and nausea','Broken bones','Tumor size','Infections'],['What does double-blind mean?','Neither volunteers nor researchers know who got what','Two drugs are tested at once','Patients are blindfolded','Two doctors review results'],['What do some studies find about open-label placebos?','They can modestly reduce some symptoms','They never work','They are dangerous','They cure disease'],['Why can relying on placebos be dangerous?','They do not cure underlying disease','They are addictive','They cause infections','They are expensive']]},
+{tier:3,long:true,t:'The Dust Bowl',x:`In the 1930s, a catastrophe struck the Great Plains of the United States. Decades earlier, settlers had plowed up millions of acres of native prairie grass to plant wheat, especially during the First World War when prices were high. The deep-rooted grasses had held the soil in place and survived droughts for thousands of years. Wheat did not. When severe drought arrived in 1931, crops failed, leaving fields of bare, loose dirt. Strong winds lifted the soil into enormous clouds called black blizzards, some of which carried dust all the way to Washington, D.C. and out over the Atlantic. Families breathed dust, livestock suffocated, and many farms were abandoned. Hundreds of thousands of people left, many heading west to California in search of work, a migration made famous by John Steinbeck's novel The Grapes of Wrath. The federal government responded with programs that taught soil conservation, paid farmers to plant trees as windbreaks, and encouraged practices such as contour plowing and crop rotation. When rains returned at the end of the decade, the land began to recover.`,
+ q:[['What held the soil in place before plowing?','Deep-rooted prairie grasses','Forests','Stone walls','Irrigation canals'],['When did the severe drought arrive?','1931','1910','1950','1925'],['Where did many migrants head?','California','Texas','New York','Canada'],['Which novel made the migration famous?','The Grapes of Wrath','Of Mice and Men','Little House on the Prairie','Moby Dick'],['Which practice did the government encourage?','Contour plowing and crop rotation','Planting more wheat','Burning fields','Clearing all trees']]},
+{tier:4,long:true,t:'Entropy and the Arrow of Time',x:`Most physical laws work equally well forwards and backwards in time: a film of two billiard balls colliding looks plausible when played in reverse. Yet everyday experience has a clear direction. Eggs break but never unbreak, and heat flows from hot coffee into cool air, not the other way. The second law of thermodynamics captures this asymmetry through entropy, a measure of how many microscopic arrangements correspond to a large-scale state. A tidy, ordered state, like an unbroken egg, can be realized in very few ways, whereas a scrambled state can be realized in an astronomical number of ways. Systems wander randomly among possible arrangements, so they almost always drift toward the states that are overwhelmingly more numerous. The law is therefore statistical rather than absolute: a broken egg could in principle reassemble, but the odds are so small that it would not happen in the lifetime of the universe. Importantly, entropy can decrease locally, as when a refrigerator cools food or a living cell builds complex molecules, provided that more entropy is exported to the surroundings. Earth sustains life this way, receiving low-entropy sunlight and radiating higher-entropy heat into space. Many physicists trace the arrow of time itself to the extraordinarily low entropy of the early universe, a puzzle that remains unresolved.`,
+ q:[['What does entropy measure?','How many microscopic arrangements match a large-scale state','The temperature of a system','The speed of particles','The age of a system'],['Why is the second law called statistical?','Reversal is possible but overwhelmingly unlikely','It only applies to large numbers of eggs','It was found by surveys','It changes over time'],['How can entropy decrease locally?','If more entropy is exported elsewhere','Never, under any condition','Only in cold places','Only in living things at night'],['How does Earth sustain life, per the passage?','Receiving low-entropy sunlight and radiating heat','Trapping all sunlight','Stopping heat loss','Recycling air only'],['What do many physicists trace the arrow of time to?','The low entropy of the early universe','The speed of light','Black holes','Gravity waves']]},
+{tier:4,long:true,t:'Comparative Advantage',x:`Economists argue that every choice has an opportunity cost, the value of the best alternative forgone. A student who spends Saturday studying gives up the wages she could have earned working. This simple idea underlies the theory of comparative advantage, developed by David Ricardo in the early nineteenth century. Suppose a lawyer is also the fastest typist in her office. It might seem sensible for her to type her own documents, but each hour she spends typing is an hour not billed at her much higher legal rate. By hiring an assistant, she can specialize in what she does best relative to other options, and both she and the assistant end up better off. Ricardo applied the same logic to nations: even if one country is more efficient at producing everything, both countries gain by specializing in goods where their relative efficiency is greatest and trading for the rest. The theory predicts that open trade raises total output, but it does not promise that every individual gains. Workers in industries that shrink under foreign competition may suffer real losses, and the benefits may be spread so thinly across consumers that they are barely noticed. Consequently, debates about trade policy often turn less on whether gains exist than on how they are distributed.`,
+ q:[['What is opportunity cost?','The value of the best alternative forgone','The price printed on a product','The cost of materials','Total profit'],['Who developed comparative advantage?','David Ricardo','Adam Smith','Karl Marx','John Keynes'],['Why shouldn\'t the lawyer do her own typing?','Typing hours are not billed at her higher rate','She types too slowly','Typing is illegal for lawyers','It is boring'],['What does the theory NOT promise?','That every individual gains','That total output rises','That specialization helps','That trade is possible'],['What do trade debates often turn on?','How the gains are distributed','Whether gains exist at all','Which country is bigger','Currency colors']]},
+
+/* ---- more tier 1 ---- */
+{tier:1,t:'The Rainy Picnic',x:`Sam packed sandwiches, apples, and a blue blanket for the picnic. By the time they reached the park, gray clouds covered the sky. Then the first drop landed on his nose. His sister Jo laughed and pointed to the old bandstand at the far end of the field. They ran, dragging the blanket behind them, and spread out the food under the wooden roof. The rain drummed above them while they ate. When it stopped, a rainbow stretched across the pond, and Jo said it was the best picnic they had ever had.`,
+ q:[['What did Sam pack for the picnic?','Sandwiches, apples and a blanket','Pizza and juice','Hot soup','Only fruit'],['Where did they shelter from the rain?','Under an old bandstand','In the car','Under a tree','At home'],['What appeared after the rain stopped?','A rainbow','A flock of ducks','A friend','Fog']]},
+{tier:1,t:'Why the Sea Is Salty',x:`Rivers carry tiny amounts of salt from rocks into the sea. Rain slowly wears down rock on land, and the dissolved minerals flow downstream. When ocean water evaporates, the water rises into the air as vapor, but the salt stays behind. Over millions of years, the salt has built up. Today the ocean is about three and a half percent salt. Underwater volcanoes and vents add some minerals too. Lakes with no outlet, like the Dead Sea, can become even saltier than the ocean.`,
+ q:[['How does salt reach the sea?','Rivers carry it from rocks','Fish release it','Waves make it from air','Rain is salty'],['What happens to salt when seawater evaporates?','It stays behind','It rises with the vapor','It turns to sugar','It sinks forever'],['Which lake can be saltier than the ocean?','The Dead Sea','Lake Superior','Lake Victoria','Lake Geneva']]},
+{tier:1,t:'Elephants',x:`Elephants are the largest animals on land. An adult African elephant can weigh as much as six tons and eat over two hundred pounds of plants in a day. Their trunks contain tens of thousands of muscle units and can pick up a single peanut or lift a heavy log. Elephants live in family groups led by the oldest female, called the matriarch. They greet each other by touching trunks, and they seem to mourn when a member of the herd dies. They also communicate with low rumbles that travel for miles along the ground.`,
+ q:[['Who leads an elephant family group?','The oldest female','The biggest male','The youngest calf','A rotating guard'],['About how much plant food can an adult eat in a day?','Over two hundred pounds','Ten pounds','Fifty pounds','Two pounds'],['How do elephants communicate over long distances?','Low rumbles through the ground','Loud trumpeting only','Tail signals','Scent trails']]},
+{tier:1,t:'The Moon',x:`The Moon is about a quarter of the width of Earth, and it circles our planet roughly once a month. It has no air and no liquid water on its surface, so footprints left by astronauts can last for millions of years. Days there are very hot and nights are very cold. The Moon does not make its own light. We see it shine because it reflects sunlight, and its changing shapes, called phases, depend on how much of the sunlit side faces us. Twelve astronauts walked on the Moon between 1969 and 1972.`,
+ q:[['Why can astronaut footprints last for millions of years?','There is no air or wind to erase them','The ground is frozen glass','Nobody walks there','Rain hardens them'],['What causes the Moon\'s phases?','How much of the sunlit side faces us','Earth\'s shadow every night','Clouds','The Moon making its own light'],['How many astronauts walked on the Moon?','Twelve','Two','Six','Twenty']]},
+/* ---- more tier 2 ---- */
+{tier:2,t:'Glaciers',x:`A glacier is a huge river of ice that forms where more snow falls each year than melts. Over decades, new snow buries the old and squeezes it into dense ice. Once the ice becomes thick enough, its own weight makes it flow slowly downhill. Glaciers carve valleys, grind rock into fine powder, and drag boulders for miles. When they melt, they feed rivers that millions of people rely on for drinking water and farming. About ten percent of Earth's land is covered by glacial ice today, mostly in Antarctica and Greenland. Many mountain glaciers have been shrinking for decades as temperatures rise, which threatens those water supplies.`,
+ q:[['Where does a glacier form?','Where more snow falls than melts','Where rivers freeze each winter','Only near the sea','Where it never snows'],['What makes glacier ice flow downhill?','Its own weight','Strong winds','Ocean tides','Underground heat'],['Where is most glacial ice found?','Antarctica and Greenland','Africa and Asia','Europe only','The Pacific islands']]},
+{tier:2,t:'The Telephone',x:`In 1876, Alexander Graham Bell was awarded a patent for the telephone, though other inventors such as Elisha Gray were working on similar ideas at the same time. Early phones needed operators, who connected callers by plugging cables into a switchboard. Within decades, telephone lines crossed continents, and the first transatlantic cable carrying voice calls opened in 1956. Mobile phones arrived in the 1980s, and they were large and expensive. Modern smartphones are small computers: they contain more processing power than the machines that guided astronauts to the Moon.`,
+ q:[['In what year did Bell receive his patent?','1876','1901','1850','1956'],['Who connected calls on early phone systems?','Operators using switchboards','Postal workers','Radio engineers','Telegraph boys'],['When did the first transatlantic voice cable open?','1956','1876','1920','1983']]},
+{tier:2,t:'Why We Yawn',x:`Yawning is contagious, and scientists still debate exactly why we do it. A popular idea says it brings in extra oxygen, but experiments found that breathing more oxygen or carbon dioxide does not change how often people yawn. Another theory suggests yawning cools the brain: studies show people yawn less when it is very hot or very cold, and more at moderate temperatures. Yawns also appear to help shift us between states, such as when we are bored, tired, or about to wake up. Contagious yawning develops around age four or five and is stronger between people who are close, which leads some researchers to link it with empathy.`,
+ q:[['What did experiments show about the oxygen theory?','Extra oxygen did not change yawning','Oxygen doubled yawning','Oxygen stopped yawns','Nothing was tested'],['What supports the brain-cooling idea?','People yawn less in extreme temperatures','Yawns always make people colder','Fish yawn more','Yawns are loudest in winter'],['When does contagious yawning develop?','Around age four or five','At birth','In the teenage years','After age forty']]},
+{tier:2,t:'The Spice Trade',x:`For centuries, spices such as pepper, cinnamon, and cloves were worth a fortune in Europe. They grew in distant places like India and the Spice Islands in what is now Indonesia, and traders carried them along routes across Asia and the Middle East. Each middleman added to the price, so by the time the goods reached Europe, they were extremely expensive. This pushed European rulers to look for sea routes of their own. In 1498, Vasco da Gama sailed around Africa to India, opening a direct path and shifting power toward Portugal. Spices were prized for flavor, for preserving food, and for medicine.`,
+ q:[['Where did cloves grow?','The Spice Islands of Indonesia','Northern Europe','The Americas','North Africa'],['Why were spices so expensive in Europe?','Each middleman added to the price','They were taxed by farmers','They were rare in Asia','They spoiled in transit'],['What did Vasco da Gama achieve in 1498?','Reached India by sailing around Africa','Discovered America','Circled the globe','Built a trade fort in Spain']]},
+{tier:2,t:'How Airplanes Fly',x:`An airplane wing is curved on top and flatter below. As the plane moves forward, the wing pushes air downward and the air pushes the wing up, a force called lift. The faster the plane goes, the more lift it makes. Pilots control the plane with movable surfaces: ailerons on the wings tilt it left or right, the elevator on the tail raises or lowers the nose, and the rudder turns the nose from side to side. Engines supply thrust, which fights drag, the resistance of the air. When thrust, drag, lift, and weight are balanced, the plane flies steadily at a constant altitude.`,
+ q:[['What is lift?','The upward force from air flowing past the wing','The force of the engines','Air resistance','The weight of the plane'],['What do ailerons do?','Tilt the plane left or right','Raise the nose','Turn the nose sideways','Slow the plane'],['What fights drag?','Thrust','Lift','Weight','The rudder']]},
+/* ---- more tier 3 ---- */
+{tier:3,t:'The Silk Road',x:`The Silk Road was not a single road but a web of trade routes linking China with the Mediterranean for roughly fifteen hundred years. Caravans rarely traveled the whole distance. Goods passed from merchant to merchant, which means that the people who made silk almost never met those who wore it. Besides silk, caravans carried spices, glass, horses, paper, and gunpowder. Just as important were the ideas that traveled with them. Buddhism spread from India into China along these routes, and so did the techniques of papermaking, which eventually reached Europe. Cities such as Samarkand grew rich as crossroads. The overland network declined as sea routes became cheaper and as the Ottoman Empire consolidated control of the region.`,
+ q:[['What was the Silk Road?','A web of trade routes','A single paved road','A canal','A railway'],['What spread from India into China along the routes?','Buddhism','Gunpowder','Printing presses','Tea plants'],['Why did the overland network decline?','Sea routes became cheaper','Silk went out of fashion','Caravans were banned','China closed all borders forever']]},
+{tier:3,t:'Photosynthesis',x:`Photosynthesis is the process by which plants, algae, and some bacteria turn sunlight into chemical energy. Inside leaf cells, structures called chloroplasts contain chlorophyll, which absorbs mostly red and blue light and reflects green. The captured energy splits water molecules, releasing oxygen as a byproduct. Meanwhile, the plant takes in carbon dioxide from the air through tiny pores called stomata and uses the energy to assemble it into sugars. These sugars fuel the plant's growth and, when eaten, the animals that depend on it. Roughly half of the oxygen we breathe comes from photosynthesis in the oceans, mostly by microscopic algae rather than trees.`,
+ q:[['Which color does chlorophyll mostly reflect?','Green','Red','Blue','Yellow'],['What are stomata?','Tiny pores that take in carbon dioxide','Roots','Sugar stores','Seed coats'],['Where does roughly half of our oxygen come from?','Microscopic ocean algae','Rainforest trees','Grasslands','Volcanoes']]},
+{tier:3,t:'How Insurance Works',x:`Insurance works by pooling risk. Thousands of people pay small premiums into a shared fund, and the few who suffer a loss, such as a house fire, are paid from it. Because insurers can predict, using statistics, roughly how many losses will occur across a large group, the arrangement is financially stable even though no individual can predict their own misfortune. Two problems threaten the model. Adverse selection arises when people who know they are high-risk buy coverage more eagerly than low-risk people, pushing up costs for everyone. Moral hazard arises when being insured makes people less careful. Insurers respond with deductibles, which make customers pay part of each loss, and with premiums that vary according to risk factors like age or driving history.`,
+ q:[['How does insurance work?','By pooling risk across many people','By investing all premiums in stocks','By guessing who will suffer loss','By charging only those who claim'],['What is adverse selection?','High-risk people buy coverage more eagerly','Insurers pick the cheapest customers','Customers choose their own premiums','Claims are denied at random'],['What does a deductible do?','Makes customers pay part of each loss','Cancels the policy','Doubles the premium','Pays out twice']]},
+{tier:3,t:'How Languages Change',x:`Languages change constantly. Latin, once spoken across the Roman Empire, split into French, Spanish, Italian, Portuguese, and Romanian as communities lost contact and their speech drifted in different directions over centuries. Linguists reconstruct ancestors by comparing related languages: the similar words for mother across many European and South Asian tongues, for instance, point to a common ancestor called Proto-Indo-European, spoken perhaps six thousand years ago. Change happens in sounds, grammar, and vocabulary. English once had cases and grammatical gender like German, but lost most of them, helped along by contact with Norse speakers and later with French-speaking Normans. Today around seven thousand languages are spoken, though many are endangered.`,
+ q:[['Why did Latin split into several languages?','Communities lost contact and speech drifted','Rome banned it','A single invasion changed it overnight','Writers invented new alphabets'],['Roughly when was Proto-Indo-European spoken?','About six thousand years ago','About five hundred years ago','About twenty thousand years ago','About two thousand years ago'],['What helped English lose most of its cases?','Contact with Norse and Norman speakers','Printing presses','Radio','Spelling reform']]},
+{tier:3,t:'Black Holes',x:`A black hole is a region of space where gravity is so strong that nothing, not even light, can escape once it crosses a boundary called the event horizon. Most form when a very massive star runs out of fuel and its core collapses. Because they emit no light, black holes are detected indirectly, by the motion of nearby stars or by the hot, glowing gas spiraling into them. In 2019, astronomers released the first image of one, a bright ring around the dark shadow of a giant black hole at the center of the galaxy M87. Contrary to popular belief, black holes do not roam the universe sucking up everything; from a distance, their gravity is the same as that of any object with equal mass.`,
+ q:[['What is the event horizon?','The boundary beyond which nothing can escape','The center of the black hole','The ring of glowing gas','A type of star'],['How are black holes detected?','By their effects on nearby stars and gas','By the light they emit','By radio from inside','By their sound'],['What was released in 2019?','The first image of a black hole','The first black hole discovered','A map of the Milky Way','A new theory of gravity']]},
+/* ---- more tier 4 ---- */
+{tier:4,t:'Bayesian Reasoning',x:`Bayes' theorem describes how to update a belief in light of new evidence. Begin with a prior probability, your estimate before seeing the data. Then ask how likely the evidence would be if the hypothesis were true, compared with how likely it would be if it were false. The result is a posterior probability. The theorem produces results that surprise intuition. Suppose a disease affects one person in a thousand, and a test detects it correctly ninety-nine percent of the time but also gives false alarms for one percent of healthy people. A positive result might seem to mean a ninety-nine percent chance of illness. In fact, among all positive results, most come from the far larger healthy population, so the chance of having the disease is only about nine percent. Ignoring the prior, known as base-rate neglect, is a common error among laypeople and professionals alike.`,
+ q:[['What is a prior probability?','Your estimate before seeing the new data','The final answer','The chance of a false alarm','A guess made after the test'],['Why is the chance of disease only about nine percent?','Most positives come from the far larger healthy group','The test is only half accurate','The disease is very common','Tests never work'],['What is base-rate neglect?','Ignoring the prior probability','Ignoring false alarms only','Trusting tests too little','Using too many tests']]},
+{tier:4,t:'How Semiconductors Work',x:`A semiconductor, typically silicon, conducts electricity better than an insulator but worse than a metal, and crucially, its conductivity can be controlled. Adding tiny amounts of impurities, a process called doping, creates regions with either extra electrons or missing ones. A transistor combines such regions so that a small voltage on one terminal switches a larger current on or off, enabling both amplification and digital logic. Modern chips pack billions of transistors, etched by projecting light patterns onto silicon wafers coated with light-sensitive material. Because the features are now only a few nanometers across, manufacturing demands extreme precision, and the machines that make the most advanced chips use extreme ultraviolet light and cost hundreds of millions of dollars. In 1965, Gordon Moore predicted that transistor counts would keep doubling, and a revised version of his forecast, roughly every two years, held for decades before slowing as physical limits approached.`,
+ q:[['What is doping?','Adding tiny impurities to control conductivity','Heating silicon until it melts','Coating wafers with metal','Cutting wafers into chips'],['What does a transistor do?','Uses a small voltage to switch a larger current','Stores a large charge','Produces light','Generates electricity'],['What light do the most advanced chip machines use?','Extreme ultraviolet','Visible red','Infrared','X-rays']]},
+{tier:4,t:'The Problem of Induction',x:`Philosopher David Hume noted a puzzle about reasoning from experience. We believe the sun will rise tomorrow because it always has, but that inference assumes the future will resemble the past, and this assumption cannot itself be justified by experience without arguing in a circle. This is the problem of induction. Karl Popper responded by arguing that science does not rely on induction at all. Instead, scientists propose bold conjectures and try to refute them; a theory that survives severe tests is not proven but merely corroborated. Critics reply that practicing scientists do treat well-tested theories as reliable, which seems to require some inductive confidence. Contemporary approaches, such as Bayesian epistemology, model such confidence as degrees of belief updated by evidence, though they too must begin with prior assumptions. The puzzle remains a reminder that even our most successful methods rest on commitments that cannot be fully demonstrated.`,
+ q:[['What assumption does induction rely on?','That the future will resemble the past','That all events are random','That experiments never fail','That evidence is perfect'],['How did Popper respond?','Science tests bold conjectures and tries to refute them','Induction is always proven','Science needs no evidence','Theories can be proven true'],['What do Bayesian approaches still require?','Prior assumptions','No assumptions at all','Perfect certainty','Only observation']]},
+{tier:4,t:'Network Effects',x:`A product exhibits a network effect when its value to each user rises as more people use it. A telephone is useless if only one person owns one; with a million subscribers it becomes indispensable. Such dynamics often produce winner-take-most markets, because new users flock to the largest network, which in turn makes it more attractive. Economists distinguish between direct effects, as in messaging services, and indirect effects, as in platforms that connect two sides, such as riders and drivers, where each side values the presence of the other. Network effects create powerful barriers to entry, since a competitor with a better product may still fail to attract users who would lose access to everyone they know. However, they are not permanent: when switching costs fall or when users can use several services at once, a once-dominant network can decline quickly.`,
+ q:[['What is a network effect?','A product gains value as more people use it','A product gets cheaper to make','A product spreads by advertising','A product needs the internet'],['What is an indirect network effect?','Two sides of a platform each value the other','Users pay each other','Prices fall with volume','Competitors share a network'],['Why are network effects not permanent?','Falling switching costs and multi-use can weaken them','Networks always shrink','Regulators remove them','Users forget the product']]},
+{tier:4,t:'Quantum Superposition',x:`In quantum mechanics, a particle's state is described by a wave function that assigns probabilities to possible measurement outcomes. Before measurement, a particle can be in a superposition, a combination of multiple possible states at once. In the double-slit experiment, single electrons fired one at a time gradually build an interference pattern, as if each electron interfered with itself, but detecting which slit the electron passed through destroys the pattern. Physicists disagree about what this means. The Copenhagen interpretation holds that the wave function collapses upon measurement, whereas the many-worlds interpretation proposes that all outcomes occur in branching universes. Despite the interpretive disputes, the mathematics makes extraordinarily accurate predictions and underlies technologies from lasers to transistors.`,
+ q:[['What does a wave function assign?','Probabilities to measurement outcomes','Exact positions at all times','Colors to particles','Masses to particles'],['What happens when we detect which slit the electron used?','The interference pattern disappears','The pattern becomes brighter','Nothing changes','The electron stops'],['What does the many-worlds interpretation propose?','All outcomes occur in branching universes','The wave function collapses','Particles are always tiny balls','Measurements are impossible']]},
+/* ---- more long reads ---- */
+{tier:1,long:true,t:'The Library Cat',x:`Every morning, Mrs. Alvarez unlocked the town library at nine o'clock, and every morning an orange cat named Biscuit was waiting on the steps. No one knew where Biscuit lived. He simply appeared at dawn, strolled past the desk, and settled in the sunny window of the children's room. The children loved him, and on Saturdays they read aloud to him from picture books. One rainy afternoon, a small boy named Theo sat down beside the cat and admitted that he was afraid to read out loud at school. Biscuit purred. Theo whispered a sentence. Then another. By the end of the week, he was reading whole pages. A month later, Theo's teacher called the library to say that he had volunteered to read to the entire class. Mrs. Alvarez printed a photo of Biscuit, framed it, and hung it above the window, where the sun still shines every morning.`,
+ q:[['When did Mrs. Alvarez open the library?','Nine o\'clock','Eight o\'clock','Noon','Ten-thirty'],['Where did Biscuit settle each day?','In the sunny window of the children\'s room','Behind the desk','On the front steps all day','In the storage room'],['What was Theo afraid of?','Reading out loud at school','Cats','The rain','Losing a book'],['What helped Theo practise?','Reading to the cat','A tutor','A tape recorder','His teacher'],['What did Mrs. Alvarez do at the end?','Framed a photo of Biscuit and hung it up','Adopted Biscuit','Closed the children\'s room','Gave Theo a prize']]},
+{tier:2,long:true,t:'The Story of Chocolate',x:`Chocolate begins as the seed of the cacao tree, which grows in warm, rainy regions near the equator. The Maya and Aztec peoples of Mesoamerica prepared the seeds as a bitter, frothy drink, often flavored with chili, and they valued the beans so highly that they sometimes used them as currency. Spanish explorers brought cacao to Europe in the 1500s, where sugar was added and the drink became a luxury of the nobility. The modern solid bar came much later. In 1828, Coenraad van Houten invented a press that squeezed cocoa butter from the beans, leaving a powder that was easier to mix. Then in 1847, the British firm Fry's combined cocoa butter with sugar and powder to make the first edible bar, and Swiss makers later added milk and developed smoother techniques. Today, roughly two thirds of the world's cocoa is grown in West Africa, particularly Ivory Coast and Ghana, and farmers there often earn very little compared with the value of the final product.`,
+ q:[['How did the Maya and Aztecs prepare cacao?','As a bitter, frothy drink','As a sweet candy bar','As a baked bread','As a thick porridge'],['When did cacao reach Europe?','In the 1500s','In the 1800s','In the 1100s','In the 1900s'],['What did van Houten\'s press produce?','Cocoa butter and an easy-to-mix powder','The first milk chocolate','A sweet syrup','Chocolate bars'],['What did Fry\'s make in 1847?','The first edible chocolate bar','The first drinking chocolate','A cacao farm','Hot cocoa'],['Where is most cocoa grown today?','West Africa','Southeast Asia','Europe','North America']]},
+{tier:2,long:true,t:'How the Internet Moves Data',x:`When you open a web page, your device does not receive it as one piece. Instead, the data is split into small packets, each labeled with its destination. Routers, specialized computers throughout the network, read these labels and forward each packet along whichever path seems fastest at that moment, so packets from the same page may travel completely different routes. At the destination, the packets are reassembled in the right order, and any that went missing are requested again. This design, called packet switching, was developed in the 1960s partly because it keeps working when parts of the network fail. Domain names such as example.com are translated into numeric addresses by the Domain Name System, often compared to a phone book. Most intercontinental traffic travels not through satellites but through fiber-optic cables laid along the ocean floor, thin strands of glass that carry data as pulses of light.`,
+ q:[['How is a web page sent?','Split into small labeled packets','As one large file','Through a single wire only','As a sound signal'],['What do routers do?','Forward each packet along a fast path','Store whole web pages','Translate languages','Block all traffic'],['Why was packet switching developed?','It keeps working if parts of the network fail','It is cheaper than cables','It needs no routers','It is faster for phones'],['What does the Domain Name System do?','Translates names into numeric addresses','Encrypts messages','Speeds up cables','Stores passwords'],['How does most intercontinental traffic travel?','Through undersea fiber-optic cables','Through satellites','Over radio towers','By ship']]},
+{tier:3,long:true,t:'The Black Death',x:`Between 1347 and 1351, a pandemic swept across Europe and killed an estimated one third to one half of its population. The disease, caused by the bacterium Yersinia pestis, is thought to have arrived from Central Asia along trade routes, carried by fleas that lived on rats. Medieval doctors had no concept of germs and blamed bad air, divine punishment, or planetary alignments. Cities responded with measures that proved surprisingly modern. Venice and Ragusa required ships to wait offshore for forty days before landing, a practice that gave us the word quarantine, from the Italian for forty. The social consequences were enormous. Labor became scarce, so surviving peasants could demand higher wages and better conditions, weakening the feudal system in which lords bound workers to the land. Some historians also argue that the shock changed attitudes toward the Church, whose prayers had failed to stop the disease. The plague recurred for centuries, though never again with the same severity in Europe.`,
+ q:[['What caused the Black Death?','The bacterium Yersinia pestis','A virus from cattle','Spoiled grain','A poisoned water supply'],['How did the disease reach Europe?','Along trade routes from Central Asia','From the Americas','By African elephants','Through the Alps by pilgrims'],['Where does the word quarantine come from?','The Italian word for forty','A Latin word for ship','A French word for fear','An English word for plague'],['What happened to labor after the plague?','It became scarce so wages rose','It became cheaper','It moved to cities permanently','It disappeared'],['How did the plague continue?','It recurred for centuries but less severely','It never returned','It grew worse every year','It ended in 1351 forever']]},
+{tier:3,long:true,t:'Why Traffic Jams Persist',x:`Intuitively, adding lanes to a congested highway should reduce traffic. Yet studies repeatedly show that new capacity quickly fills, a phenomenon called induced demand. When driving becomes easier, people take more trips, move farther from work, or switch from buses and trains, until congestion returns to roughly its previous level. A review of American cities found that a one percent increase in highway capacity produced close to a one percent increase in driving over the following years. Traffic engineers also point to a counterintuitive effect known as Braess's paradox: in some networks, adding a new road can slow everyone down, because drivers selfishly choose the new route and overload it. Alternatives include congestion pricing, which charges drivers to enter busy zones, and investment in public transit and denser housing near jobs. Critics worry about fairness, since fees can burden low-income drivers who lack alternatives, and supporters answer that revenue can fund better transit. Cities such as London and Stockholm saw traffic fall noticeably after introducing charges.`,
+ q:[['What is induced demand?','New road capacity fills with new driving','Demand falls when roads improve','Drivers avoid new roads','Prices rise with congestion'],['What does Braess\'s paradox say?','A new road can slow everyone down','More lanes always help','Roads never matter','Traffic is random'],['What is congestion pricing?','Charging drivers to enter busy zones','Taxing fuel','Banning cars for a day','Paying drivers to stay home'],['What is the fairness criticism?','Fees may burden low-income drivers','Fees help the rich only','It lowers transit use','It is illegal'],['Which cities saw traffic fall after charges?','London and Stockholm','New York and Paris','Tokyo and Cairo','Rome and Madrid']]},
+{tier:4,long:true,t:'The Ship of Theseus',x:`The ancient puzzle of the Ship of Theseus asks whether a ship remains the same vessel after every plank has been gradually replaced. If the old planks are collected and reassembled, which ship is the original? The puzzle is not merely a riddle: it probes what makes anything the same thing over time. One answer, continuity, holds that identity persists through gradual change, so the repaired ship is the original. Another, material constitution, insists that the original is the one made of the original matter. A third denies that there is any deep fact, and says our answer depends on the purposes of our classification. The problem becomes urgent when applied to persons, whose cells are continually replaced. Philosopher Derek Parfit argued that what matters in survival is not strict identity but psychological continuity and connection, that is, overlapping chains of memory, intention, and character. On this view, thought experiments such as teleportation, where a person is destroyed and an exact copy created elsewhere, may be less frightening than they seem, because everything of value is preserved. Critics respond that continuity of consciousness seems essential to being the same subject, and that a copy, however similar, would be someone else who merely believes they are you.`,
+ q:[['What does the Ship of Theseus puzzle probe?','What makes something the same over time','How to build ships','Ancient Greek history','The strength of wood'],['What does the continuity answer say?','Identity persists through gradual change','The original matter decides','There are no ships','Only the reassembled ship counts'],['What did Parfit argue matters in survival?','Psychological continuity and connection','Strict identity','Physical matter only','Legal records'],['Why might teleportation be less frightening on his view?','Everything of value is preserved','The body is never destroyed','The copy is a different person','It is painless'],['How do critics respond?','A copy would be someone else who believes they are you','Parfit is correct','Matter is irrelevant','Memories never matter']]},
+{tier:4,long:true,t:'The Principal-Agent Problem',x:`The principal-agent problem arises whenever one party, the agent, makes decisions on behalf of another, the principal, but their interests are not perfectly aligned and the principal cannot fully observe the agent's effort. Shareholders hire executives, patients rely on doctors, and voters elect politicians, and in each case the agent may be tempted to pursue personal goals instead. Contracts attempt to close the gap through incentives, such as stock options for executives, but incentives bring their own distortions. If pay is tied to quarterly profits, managers may cut long-term investment to hit the target. If a call center rewards the number of calls handled, employees may rush customers off the phone. This illustrates Goodhart's law: when a measure becomes a target, it ceases to be a good measure. Monitoring can reduce misbehavior but is costly and can erode trust and intrinsic motivation. Economists therefore view effective design as a balance among incentives, oversight, and selection of agents whose values already match the principal's, which is why professions often emphasize training, norms, and reputation alongside pay.`,
+ q:[['What defines the principal-agent problem?','An agent acts for a principal whose interests may differ','Two firms compete','A buyer overpays','A contract is unwritten'],['What distortion can quarterly-profit pay create?','Cutting long-term investment','Higher employee loyalty','Lower profits','Better customer service'],['What does Goodhart\'s law say?','A measure that becomes a target stops being a good measure','All targets work well','Measures must be secret','Targets should be raised yearly'],['What is a downside of monitoring?','It is costly and can erode trust','It never works','It makes agents richer','It is illegal'],['What balance do economists recommend?','Incentives, oversight and careful selection','Only higher pay','Only monitoring','Only trust']]},
+];
+
+function pick(tier,lg){
+  let pool=P.filter(p=>p.tier===tier&&(!lg||p.long));if(!pool.length)pool=P.filter(p=>p.tier===tier);
+  let un=pool.filter(p=>!S.seen.includes(p.t));
+  if(!un.length){S.seen=S.seen.filter(t=>!pool.some(p=>p.t===t));un=pool}
+  const p=un[Math.floor(Math.random()*un.length)];S.seen.push(p.t);save();return p;
+}
+
+/* ---------- progress logic ---------- */
+const drillOk=i=>S.dr[ST[i].dr.t]>=ST[i].dr.l;
+function advanceCheck(){
+  const i=S.stage;
+  if(S.done&&i>=7)return null;
+  if(S.clr[i]>=2&&drillOk(i)){
+    if(i>=7){S.done=true;save();return 'done'}
+    S.stage=i+1;save();return 'next';
+  }
+  return null;
+}
+function advMsg(a){
+  if(a==='next')return `🎉 Stage cleared! Unlocked: ${ST[S.stage].ic} ${ST[S.stage].t}`;
+  if(a==='done')return '👑 COURSE COMPLETE! You are now a BLUR Expert!';
+  return '';
+}
+const DRN={eye:'Eye-Span',sch:'Schulte Table',scan:'Word Scan',sense:'Quick Sense'};
+
+/* ---------- home ---------- */
+let cur=null,T=null,D=null;
+function home(){
+  clearTimeout(T);dayCheck();
+  if(!S.seenIntro&&!S.base&&!S.hist.length)return intro(0);
+  document.documentElement.style.setProperty('--fs',S.fs+'px');
+  const r=rank(S.bestEff),i=RANKS.indexOf(r),nx=RANKS[i+1],lv=lvlOf(S.xp);
+  const pct=nx?Math.min(100,Math.round((S.bestEff-r[0])/(nx[0]-r[0])*100)):100;
+  const st=ST[S.stage];
+  app.innerHTML=`
+  <h1><b>BLUR</b><i>.</i> Speed Reading Academy</h1>
+  <div class="card">
+    <div class="row" style="align-items:center">
+      <div><div class="big">${r[2]}</div></div>
+      <div style="flex:3"><h2>${r[1]}</h2><div class="sub">Best effective speed: <b class="c">${S.bestEff}</b> WPM</div></div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="sub" style="margin-top:6px">${nx?`Next: ${nx[2]} ${nx[1]} at ${nx[0]} WPM`:'Max rank reached'}</div>
+  </div>
+  <div class="row">
+    <div class="card"><div class="sub">Training speed</div><div class="big c" style="font-size:32px">${S.target}</div><div class="sub">WPM target</div></div>
+    <div class="card"><div class="sub">Streak</div><div class="big m" style="font-size:32px">${S.streak}🔥</div><div class="sub">Lv ${lv} · ${S.xp} XP</div></div>
+  </div>
+  ${S.base?'':`<div class="card hl"><b>Start here:</b> a 2-minute baseline test measures your natural speed so the course fits you.</div>
+  <button class="btn m" onclick="startRead('base')">📏 Baseline Test</button>`}
+  ${planCard()}
+  ${S.base?`<div class="card hl">
+    <div class="sub">${S.done?'Course complete 👑':`Course · Stage ${S.stage+1} of 8`}</div>
+    <h2>${st.ic} ${st.t}</h2>
+    <div class="bar"><i style="width:${Math.round(((S.done?8:S.stage)+Math.min(1,S.clr[S.stage]/2)*0.5)/8*100)}%"></i></div>
+    <button class="btn m" onclick="stageScreen(${S.stage})">${S.done?'Review course':'Continue course'}</button>
+    <button class="btn g sm" onclick="courseMap()">All stages</button>
+  </div>`:''}
+  <div class="row"><button class="btn g" onclick="startRead('free')" ${S.base?'':'disabled'}>▶ Free Read</button><button class="btn g" onclick="drillMenu()">👁 Drills</button></div>
+  <div class="row"><button class="btn g" onclick="ownScreen()">📋 Your Text</button><button class="btn g" onclick="guide()">📖 Guide & Plan</button></div>
+  <button class="btn g" onclick="stats()">📈 Stats & Badges <span class="sub">(${S.badges.length}/${BADGES.length})</span></button>
+  <details class="card"><summary>⚙️ Settings</summary>
+    <div class="sub">Reading style</div>
+    <div class="tog"><button class="${S.style==='pacer'?'a':''}" onclick="setStyle('pacer')">Pacer</button><button class="${S.style==='flash'?'a':''}" onclick="setStyle('flash')">Flash (RSVP)</button></div>
+    <div class="sub" style="margin-top:10px">Free-read text level</div>
+    <div class="tog"><button class="${S.tier==='auto'?'a':''}" onclick="setTier('auto')">Auto</button>${[1,2,3,4].map(n=>`<button class="${S.tier===n?'a':''}" onclick="setTier(${n})">T${n}</button>`).join('')}</div>
+    <div class="sub" style="margin-top:6px">${S.tier==='auto'?'Auto matches your course stage.':`T${S.tier}: ${TIERS[S.tier]}`}</div>
+    <div class="sub" style="margin-top:10px">Passage length</div>
+    <div class="tog"><button class="${!S.long?'a':''}" onclick="setLong(false)">Short + long</button><button class="${S.long?'a':''}" onclick="setLong(true)">Long reads only</button></div>
+    <div class="sub" style="margin-top:10px">Text size</div>
+    <div class="row"><button class="btn g sm" onclick="fsz(-2)">A−</button><button class="btn g sm" onclick="fsz(2)">A+</button></div>
+    ${S.base?'<button class="btn g sm" onclick="startRead(\'base\')">📏 Retest baseline</button>':''}
+  </details>
+  <div class="card sub">💡 ${TIPS[new Date().getDate()%TIPS.length]}</div>`;
+}
+const setLong=v=>{S.long=v;save();home()};
+const fsz=d=>{S.fs=Math.max(16,Math.min(30,S.fs+d));save();home()};
+function setStyle(s){S.style=s;save();home()}
+function setTier(t){S.tier=t;save();home()}
+
+/* ---------- course screens ---------- */
+function courseMap(){
+  app.innerHTML=`<div class="top"><h2>The Course</h2><button class="btn g sm" style="width:auto;margin:0" onclick="home()">Back</button></div>
+  <div class="sub">Clear each stage by hitting its reading goal twice and its drill goal.</div>
+  ${ST.map((s,i)=>{
+    const cleared=S.done||i<S.stage,cur=i===S.stage&&!S.done,lock=i>S.stage&&!S.done;
+    return `<button class="stg ${cur?'cur':''} ${lock?'lock':''}" ${lock?'disabled':''} onclick="stageScreen(${i})"><span class="ic">${cleared?'✅':lock?'🔒':s.ic}</span><span><b>${i+1}. ${s.t}</b><br><span class="sub">${s.goal} eff WPM · ${DRN[s.dr.t]} L${s.dr.l} · T${s.tier}</span></span></button>`;
+  }).join('')}`;
+}
+function stageScreen(i){
+  const s=ST[i],cleared=S.done||i<S.stage,reads=cleared?2:Math.min(2,S.clr[i]),dok=cleared||drillOk(i);
+  app.innerHTML=`<div class="top"><span>Stage ${i+1} of 8</span><button class="btn g sm" style="width:auto;margin:0" onclick="home()">Home</button></div>
+  <h1>${s.ic} ${s.t}</h1>
+  <div class="card lesson">${s.les.map(p=>`<p>${p}</p>`).join('')}</div>
+  <div class="card"><b>Stage goals</b>
+    <p>${reads>=2?'✅':'⬜'} Read at <b class="c">${s.goal}+ effective WPM</b> with 60%+ correct, twice <span class="sub">(${reads}/2)</span></p>
+    <p>${dok?'✅':'⬜'} Reach <b class="c">${DRN[s.dr.t]} level ${s.dr.l}</b> <span class="sub">(you: ${S.dr[s.dr.t]})</span></p>
+    <div class="sub">Text: Tier ${s.tier} · ${TIERS[s.tier]}</div></div>
+  <button class="btn" onclick="startRead('course',${i})">▶ Practice reading</button>
+  <button class="btn g" onclick="drill('${s.dr.t}')">👁 ${DRN[s.dr.t]} drill</button>
+  ${i>0?`<button class="btn g sm" onclick="stageScreen(${i-1})">← Previous stage</button>`:''}`;
+}
+
+/* ---------- reading ---------- */
+function startRead(mode,si){
+  let tier,st=null;
+  if(mode==='course'){si=si===undefined?S.stage:si;st=ST[si];tier=st.tier}
+  else if(mode==='base')tier=2;
+  else tier=S.tier==='auto'?ST[S.stage].tier:S.tier;
+  const lg=mode==='base'||(mode==='course'&&si>=4&&Math.random()<0.5)||(mode==='free'&&S.long);
+  const p=pick(tier,lg);
+  cur={p,mode,si,st,words:p.x.split(/\s+/),i:0,paused:false,pausedMs:0,qi:0,ok:0};
+  if(mode==='base'){
+    app.innerHTML=`<div class="top"><span>Baseline</span><button class="btn g sm" style="width:auto;margin:0" onclick="home()">✕</button></div>
+    <div class="card"><h2>Read at your normal pace</h2><p class="sub">Read the passage like you normally would, silently. Tap <b>Done</b> the moment you finish. Then 3 questions check what you took in. Don't rush: this is your honest starting line.</p></div>
+    <button class="btn m" onclick="baseGo()">Start reading</button>`;
+    return;
+  }
+  cur.wpm=S.target;
+  cur.style=st?(st.style==='either'?S.style:st.style):S.style;
+  cur.chunk=st?st.chunk:(cur.wpm<250?2:cur.wpm<400?3:4);
+  cur.hum=st&&st.hum;
+  let note='';
+  if(st&&st.preview)note=`<div class="card hl"><div class="sub">Your mission:</div><b>${p.q[0][0]}</b></div>`;
+  countdown(play,note);
+}
+function baseGo(){
+  app.innerHTML=`<div class="txt" style="height:auto;font-size:19px">${cur.p.x}</div><button class="btn m" onclick="baseDone()">Done ✓</button>`;
+  cur.t0=Date.now();
+}
+function baseDone(){
+  cur.actual=Math.round(cur.words.length/((Date.now()-cur.t0)/60000));
+  cur.style='free';quiz();
+}
+function countdown(cb,note){
+  let n=3;
+  const hint=cur.style==='pacer'?'Follow the highlight. Eyes forward only.':'Eyes on the pink letter.';
+  app.innerHTML=`${note||''}<div class="cd" id="cd">${n}</div><div class="sub" style="text-align:center">${hint}</div>`;
+  const dur=note?1000:700;
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);cb()}else{const e=$('#cd');if(e)e.textContent=n;buzz(10)}},dur);
+}
+function delayMul(w){return /[.!?]["')]?$/.test(w)?1.35:/[,;:]["')]?$/.test(w)?1.15:(w.length>9?1.15:1)}
+function play(){
+  const ws=cur.words;cur.t0=Date.now();
+  const hum=cur.hum?'<div class="hum">🎵 hum quietly: mmm-mmm-mmm</div>':'';
+  const bar=`<div class="top"><span>${cur.p.t} · ${cur.wpm} WPM</span><button class="btn g sm" style="width:auto;margin:0" onclick="togglePause()" id="pb">⏸</button></div>`;
+  if(cur.style==='pacer'){
+    app.innerHTML=`${bar}<div class="txt" id="box">${ws.map((w,i)=>`<span data-i="${i}">${w}</span> `).join('')}</div>${hum}`;
+    cur.els=[...document.querySelectorAll('#box span')];cur.box=$('#box');cur.prev=[];
+  }else{
+    app.innerHTML=`${bar}<div class="rsvp" id="rs"><div class="l"></div><div class="p"></div><div class="r"></div></div>${hum}<div class="sub" style="text-align:center">${ws.length} words</div>`;
+  }
+  step();
+}
+function step(){
+  if(cur.paused)return;
+  const ws=cur.words;
+  if(cur.i>=ws.length)return finishRead();
+  if(cur.style==='pacer'){
+    cur.prev.forEach(e=>{e.classList.remove('on');e.classList.add('past')});
+    const n=cur.chunk,end=Math.min(ws.length,cur.i+n);cur.prev=[];
+    for(let k=cur.i;k<end;k++){cur.els[k].classList.add('on');cur.prev.push(cur.els[k])}
+    const el=cur.els[cur.i];
+    if(el.offsetTop-cur.box.scrollTop>cur.box.clientHeight*0.55)cur.box.scrollTo({top:el.offsetTop-cur.box.clientHeight*0.2,behavior:'smooth'});
+    const cnt=end-cur.i,d=cnt*60000/cur.wpm*delayMul(ws[end-1]);
+    cur.i=end;T=setTimeout(step,d);
+  }else{
+    const w=ws[cur.i],o=w.length<=1?0:w.length<=5?1:w.length<=9?2:w.length<=13?3:4;
+    const rs=$('#rs');rs.children[0].textContent=w.slice(0,o);rs.children[1].textContent=w[o];rs.children[2].textContent=w.slice(o+1);
+    cur.i++;T=setTimeout(step,60000/cur.wpm*delayMul(w));
+  }
+}
+function togglePause(){
+  cur.paused=!cur.paused;
+  if(cur.paused){clearTimeout(T);cur.ps=Date.now();$('#pb').textContent='▶'}
+  else{cur.pausedMs+=Date.now()-cur.ps;$('#pb').textContent='⏸';step()}
+}
+function finishRead(){
+  const ms=Date.now()-cur.t0-cur.pausedMs;
+  cur.actual=Math.round(cur.words.length/(ms/60000));
+  setTimeout(cur.mode==='own'?ownDone:quiz,350);
+}
+
+/* ---------- quiz ---------- */
+function quiz(){
+  clearTimeout(T);
+  const q=cur.p.q[cur.qi],ans=q[1],opts=sh(q.slice(1));
+  app.innerHTML=`<div class="top"><span>Question ${cur.qi+1} of ${cur.p.q.length}</span><span>${cur.actual} WPM read</span></div>
+  <div class="card"><h2>${q[0]}</h2></div>
+  ${opts.map(o=>`<button class="opt" data-a="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.opt').forEach(x=>{x.onclick=null;if(x.dataset.a===ans)x.classList.add('ok')});
+    if(b.dataset.a===ans){cur.ok++;buzz(15)}else{b.classList.add('no');buzz([30,40,30])}
+    setTimeout(()=>{cur.qi++;cur.qi>=cur.p.q.length?result():quiz()},900);
+  });
+}
+function result(){
+  const n=cur.p.q.length,acc=cur.ok/n,eff=Math.round(cur.actual*acc),great=acc>=0.8,okAcc=acc>=0.6;
+  let msg;
+  if(cur.mode==='base'){
+    S.target=Math.max(100,r5(eff||cur.actual*0.5));S.base=true;
+    msg=`Baseline set. Your training speed starts at <b class="c">${S.target} WPM</b>.`;
+  }else if(great){S.target=Math.min(1200,r5(S.target*1.1)+(S.target<150?5:0));msg=`Strong comprehension. Speed up to <b class="c">${S.target} WPM</b>.`}
+  else if(okAcc){msg=`Solid. Holding at <b class="c">${S.target} WPM</b> until you hit 80%+.`}
+  else{S.target=Math.max(100,r5(S.target*0.9));msg=`Too fast to absorb. Easing to <b class="c">${S.target} WPM</b>. That's how it works.`}
+  if(cur.ok===n)S.perfect++;
+  let stageMsg='',adv=null;
+  if(cur.mode==='course'){
+    const st=cur.st,pass=okAcc&&eff>=st.goal;
+    if(pass&&cur.si===S.stage&&!S.done)S.clr[cur.si]++;
+    stageMsg=pass?`✅ Counts toward Stage ${cur.si+1}${cur.si===S.stage&&!S.done?` (${Math.min(2,S.clr[cur.si])}/2)`:''}`:`Stage goal: ${st.goal} effective WPM with 60%+ correct.`;
+    adv=advanceCheck();
+  }
+  const xp=Math.round(eff/5)+(great?20:0)+(cur.mode==='base'?15:0);
+  const oldBest=S.bestEff,newBest=eff>S.bestEff;if(newBest)S.bestEff=eff;if(newBest&&Math.floor(S.bestEff/50)>Math.floor(oldBest/50))toast(`🚀 Milestone: ${Math.floor(S.bestEff/50)*50}+ effective WPM!`);
+  S.xp+=xp;bumpStreak();dayCheck();S.day.reads++;S.reads++;S.words+=cur.words.length;S.secs+=Math.round(cur.words.length/cur.actual*60);if(cur.p.long)S.longReads++;if(cur.p.tier===4)S.t4Reads++;if(cur.style==='flash')S.flashReads++;
+  S.hist.push({d:today(),w:cur.actual,a:Math.round(acc*100),e:eff,s:cur.style,t:cur.p.tier});if(S.hist.length>60)S.hist.shift();
+  save();checkBadges();
+  const r=rank(S.bestEff);
+  const again=cur.mode==='course'&&!adv?`startRead('course',${cur.si})`:cur.mode==='course'?`stageScreen(${S.stage})`:`startRead('free')`;
+  app.innerHTML=`<h1>${great?'🎯 Nailed it':okAcc?'👍 Nice':'🌀 Missed some'}</h1>
+  ${adv?`<div class="card hl" style="text-align:center"><h2>${advMsg(adv)}</h2></div>`:''}
+  <div class="card" style="text-align:center"><div class="sub">Effective speed</div><div class="big c">${eff}</div><div class="sub">WPM (${cur.actual} read × ${Math.round(acc*100)}% understood · ${cur.ok}/${n})</div>
+   ${newBest?'<div class="m" style="margin-top:8px;font-weight:700">🏆 New personal best!</div>':''}</div>
+  <div class="card">${msg}${stageMsg?`<div style="margin-top:8px">${stageMsg}</div>`:''}<div style="margin-top:8px" class="sub">+${xp} XP · Rank: ${r[2]} ${r[1]}</div></div>
+  <div class="card sub">💡 ${TIPS[Math.floor(Math.random()*TIPS.length)]}</div>
+  <button class="btn" onclick="${again}">${cur.mode==='base'?'Start the course':adv?'Next stage':'Next passage'}</button>
+  <button class="btn g" onclick="${cur.mode==='course'?`stageScreen(${Math.min(cur.si,S.stage)})`:'home()'}">${cur.mode==='course'?'Stage':'Home'}</button>`;
+  if(cur.mode==='base')app.querySelector('.btn').onclick=()=>stageScreen(0);
+}
+
+/* ---------- drills ---------- */
+const W='the of and to in is you that it he was for on are as with his they at be this from have or by one had not but what all were when we there can an your which their said if do will each about how up out them then she many some so these would other into has more her two like him see time could no make than first been its who now people my made over did down only way find use may water long little very after where most know river stone garden window market castle forest silver bridge candle thunder orange pocket winter planet ladder mirror engine harbor meadow lantern whisper copper velvet marble anchor feather'.split(' ');
+function drillMenu(){
+  clearTimeout(T);
+  app.innerHTML=`<div class="top"><h2>Drills</h2><button class="btn g sm" style="width:auto;margin:0" onclick="home()">Back</button></div>
+  <div class="sub">Short brain-gym sets. Each one trains a different part of fast reading.</div>
+  <div class="card"><h2>👁 Eye-Span</h2><div class="sub">Grab more words per glance. Level ${S.dr.eye}</div><button class="btn" onclick="drill('eye')">Play</button></div>
+  <div class="card"><h2>🔭 Schulte Table</h2><div class="sub">Peripheral vision: tap 1, 2, 3... while staring at the center. Level ${S.dr.sch}</div><button class="btn" onclick="drill('sch')">Play</button></div>
+  <div class="card"><h2>🦅 Word Scan</h2><div class="sub">Spot a target word in a block of text. Skimming skill. Level ${S.dr.scan}</div><button class="btn" onclick="drill('scan')">Play</button></div>
+  <div class="card"><h2>🧠 Quick Sense</h2><div class="sub">A sentence flashes word by word. Is it true or false? Trains understanding at speed. Level ${S.dr.sense}</div><button class="btn" onclick="drill('sense')">Play</button></div>`;
+}
+function drill(t){D={t,streak:0,wrong:0,sc:0,tot:0};({eye:eyeRound,sch:schRound,scan:scanRound,sense:senseRound})[t]()}
+function drillTop(info){return `<div class="top"><span>${info}</span><button class="btn g sm" style="width:auto;margin:0" onclick="clearTimeout(T);drillMenu()">Done</button></div>`}
+function levelUp(t,gain){
+  const before=S.dr[t];S.dr[t]=Math.max(1,S.dr[t]+gain);
+  bumpStreak();save();checkBadges();
+  if(gain>0){const a=advanceCheck();if(a)toast(advMsg(a));}
+}
+
+/* Eye span */
+function eyeRound(){
+  const L=S.dr.eye,n=Math.min(6,2+Math.floor(L/3)),ms=Math.max(110,520-L*22);
+  const ws=sh(W).slice(0,n),phrase=ws.join(' ');
+  const mk=()=>{const c=ws.slice(),k=Math.floor(Math.random()*n);let nw;do{nw=W[Math.floor(Math.random()*W.length)]}while(c.includes(nw));c[k]=nw;return c.join(' ')};
+  let d1=mk(),d2=mk();while(d2===d1)d2=mk();
+  const opts=sh([phrase,d1,d2]);
+  app.innerHTML=`${drillTop(`Eye-Span L${L} · ${n} words · ${ms}ms`)}
+  <div class="flash" id="fl">+</div><div class="sub" style="text-align:center">Score ${D.sc}/${D.tot} · Streak ${D.streak}/4 to level up</div><div id="op"></div>`;
+  T=setTimeout(()=>{if(!$('#fl'))return;$('#fl').textContent=phrase;T=setTimeout(()=>{if(!$('#fl'))return;$('#fl').textContent='?';
+    $('#op').innerHTML=opts.map(o=>`<button class="opt" data-a="${o}">${o}</button>`).join('');
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.opt').forEach(x=>{x.onclick=null;if(x.dataset.a===phrase)x.classList.add('ok')});
+      D.tot++;dp('eye');
+      if(b.dataset.a===phrase){D.sc++;D.streak++;D.wrong=0;S.xp+=2;buzz(12);if(D.streak>=4){D.streak=0;levelUp('eye',1)}else save()}
+      else{b.classList.add('no');D.streak=0;D.wrong++;buzz([30,40,30]);if(D.wrong>=3){D.wrong=0;levelUp('eye',-1)}}
+      T=setTimeout(eyeRound,800);
+    });
+  },ms)},700);
+}
+
+/* Schulte table */
+function schRound(){
+  const L=S.dr.sch,n=L<=2?3:L<=4?4:5,total=n*n,limit=total*Math.max(1.0,2.2-0.1*L);
+  const nums=sh([...Array(total)].map((_,i)=>i+1)),mid=Math.floor(total/2);
+  app.innerHTML=`${drillTop(`Schulte L${L} · ${n}×${n} · target ${Math.round(limit)}s`)}
+  <div class="sub" style="text-align:center">Stare at the <b class="m">pink center</b>. Find <b class="c" id="nx">1</b> next.</div>
+  <div class="grid" style="grid-template-columns:repeat(${n},1fr)">${nums.map((v,i)=>`<button class="cell ${i===mid?'ctr':''}" data-v="${v}">${v}</button>`).join('')}</div>`;
+  let next=1;const t0=performance.now();
+  document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.v!==next){buzz([30,40,30]);return}
+    b.classList.add('done');buzz(8);next++;
+    if(next>total){
+      const sec=(performance.now()-t0)/1000,pass=sec<=limit;
+      S.xp+=pass?10:3;dp('sch');
+      app.innerHTML=`${drillTop('Schulte table')}<div class="card" style="text-align:center"><div class="sub">Your time</div><div class="big ${pass?'ok':'m'}">${sec.toFixed(1)}s</div><p>${pass?'Under the target! Level up.':`Target was ${Math.round(limit)}s. Try again.`}</p></div><button class="btn" onclick="schRound()">Again</button>`;
+      if(pass)levelUp('sch',1);else save();
+    }else $('#nx').textContent=next;
+  });
+}
+
+/* Word scan */
+function scanRound(){
+  const L=S.dr.scan,count=Math.min(70,20+L*4),limit=Math.max(5,12-L*0.5);
+  const target=W[Math.floor(Math.random()*W.length)];
+  const others=sh(W.filter(w=>w!==target)),words=[];
+  for(let i=0;i<count-1;i++)words.push(others[i%others.length]);
+  words.splice(Math.floor(Math.random()*count),0,target);
+  app.innerHTML=`${drillTop(`Word Scan L${L} · ${count} words · ${limit}s`)}
+  <div class="card" style="text-align:center">Find: <b class="m" style="font-size:28px">${target}</b></div>
+  <div class="bar"><i id="tb" style="width:100%;transition:width ${limit}s linear"></i></div>
+  <div class="scan">${words.map(w=>`<span data-w="${w}">${w}</span>`).join('')}</div>
+  <div class="sub" style="text-align:center">Streak ${D.streak}/2 to level up</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#tb');if(b)b.style.width='0%'}));
+  const fail=why=>{clearTimeout(T);D.streak=0;D.wrong++;buzz([30,40,30]);
+    app.innerHTML=`${drillTop('Word Scan')}<div class="card" style="text-align:center"><h2>${why}</h2></div><button class="btn" onclick="scanRound()">Again</button>`;
+    if(D.wrong>=3){D.wrong=0;levelUp('scan',-1)}};
+  T=setTimeout(()=>fail('⏱ Time up'),limit*1000);
+  document.querySelectorAll('.scan span').forEach(s=>s.onclick=()=>{
+    if(s.dataset.w!==target)return fail('❌ Wrong word');
+    clearTimeout(T);dp('scan');D.streak++;D.wrong=0;S.xp+=3;buzz(12);
+    let up=false;if(D.streak>=2){D.streak=0;up=true}
+    app.innerHTML=`${drillTop('Word Scan')}<div class="card" style="text-align:center"><h2>✅ Found it${up?' · Level up!':''}</h2></div><button class="btn" onclick="scanRound()">Next</button>`;
+    if(up)levelUp('scan',1);else save();
+  });
+}
+
+/* ---------- day / levels / plan / badges ---------- */
+function dayCheck(){const t=today();if(!S.day||S.day.d!==t||!S.day.dr)S.day={d:t,reads:0,dr:{eye:0,sch:0,scan:0,sense:0},done:false}}
+function dp(type){dayCheck();S.day.dr[type]=(S.day.dr[type]||0)+1;save();checkBadges()}
+const lvlOf=x=>1+Math.floor(Math.sqrt(x/60));
+const LT=['Page Peeker','Word Wanderer','Line Chaser','Page Turner','Chapter Hopper','Speed Scholar','Sentence Surfer','Paragraph Pilot','Bookworm Pro','BLUR Master'];
+const lvlTitle=l=>LT[Math.min(l-1,LT.length-1)];
+function levelCheck(){const l=lvlOf(S.xp);if(l>S.lvl){S.lvl=l;save();toast(`⬆️ Level ${l}: ${lvlTitle(l)}`)}}
+function planItems(){
+  const t=ST[S.stage].dr.t,it=[];
+  it.push({k:'eye',n:t==='eye'?10:5,l:t==='eye'?'Eye-Span training':'Warm-up: Eye-Span',ic:'👁'});
+  it.push({k:'read',n:2,l:'Read 2 passages',ic:'📖'});
+  if(t!=='eye')it.push({k:t,n:6,l:'Skill: '+DRN[t],ic:'🎯'});
+  it.push({k:'sense',n:3,l:'Cool-down: Quick Sense',ic:'🧠'});
+  return it;
+}
+const planProg=x=>x.k==='read'?S.day.reads:(S.day.dr[x.k]||0);
+function planGo(x){if(x.k==='read')return S.base?(S.done?"startRead('free')":"startRead('course')"):"startRead('base')";return `drill('${x.k}')`}
+function planCheck(){
+  dayCheck();
+  if(!S.day.done&&planItems().every(x=>planProg(x)>=x.n)){S.day.done=true;S.planDays++;S.xp+=50;save();toast('✅ Daily plan complete! +50 XP')}
+}
+function calDots(n){
+  let s='';
+  for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dstr(d);s+=`<span class="dt ${S.days.includes(k)?'on':''}" title="${k}"></span>`}
+  return `<div class="dots">${s}</div>`;
+}
+function planCard(){
+  dayCheck();
+  const it=planItems(),all=it.every(x=>planProg(x)>=x.n);
+  const rows=it.map(x=>{const p=Math.min(planProg(x),x.n),ok=p>=x.n;
+    return `<button class="stg" onclick="${planGo(x)}" style="padding:10px;margin:6px 0"><span class="ic">${ok?'✅':x.ic}</span><span style="flex:1"><b>${x.l}</b><br><span class="sub">${p}/${x.n} ${x.k==='read'?'reads':'rounds'}</span></span></button>`}).join('');
+  return `<div class="card"><div class="top" style="margin-bottom:4px"><b style="color:var(--tx)">Today's plan ${all?'✅':''}</b><span>${S.planDays} plans done</span></div>${rows}<div class="sub" style="text-align:center;margin:8px 0 4px">Last 14 days</div>${calDots(14)}</div>`;
+}
+
+const BCATS={speed:'Speed',mind:'Understanding',streak:'Consistency',vol:'Volume',drill:'Drills',course:'Course',plan:'Daily Plan',explore:'Explorer',lvl:'Levels'};
+const BADGES=[
+['e150','🐢','Tortoise Trot','150 effective WPM',()=>S.bestEff>=150,'speed'],
+['e200','🚶','200 Club','200 effective WPM',()=>S.bestEff>=200,'speed'],
+['e250','🏃','250 Club','250 effective WPM',()=>S.bestEff>=250,'speed'],
+['e300','⚡','300 Club','300 effective WPM',()=>S.bestEff>=300,'speed'],
+['e350','🚴','350 Club','350 effective WPM',()=>S.bestEff>=350,'speed'],
+['e400','🏎️','400 Club','400 effective WPM',()=>S.bestEff>=400,'speed'],
+['e450','✈️','450 Club','450 effective WPM',()=>S.bestEff>=450,'speed'],
+['e500','👹','500 Club','500 effective WPM',()=>S.bestEff>=500,'speed'],
+['e550','🚀','550 Club','550 effective WPM',()=>S.bestEff>=550,'speed'],
+['perf1','🎯','Perfect Read','Answer every question right',()=>S.perfect>=1,'mind'],
+['perf5','🎯','Sharp Mind','5 perfect reads',()=>S.perfect>=5,'mind'],
+['perf15','🧠','Total Recall','15 perfect reads',()=>S.perfect>=15,'mind'],
+['s3','🔥','3-Day Streak','Practise 3 days in a row',()=>S.streak>=3,'streak'],
+['s7','🗓️','Week Warrior','7-day streak',()=>S.streak>=7,'streak'],
+['s14','💪','Fortnight','14-day streak',()=>S.streak>=14,'streak'],
+['s30','🏅','Habit Formed','30-day streak',()=>S.streak>=30,'streak'],
+['r10','📖','Getting Going','Finish 10 reads',()=>S.reads>=10,'vol'],
+['r50','📚','Page Turner','Finish 50 reads',()=>S.reads>=50,'vol'],
+['r100','🏛️','Centurion','Finish 100 reads',()=>S.reads>=100,'vol'],
+['w10k','✍️','10,000 Words','Read 10,000 words in the game',()=>S.words>=10000,'vol'],
+['w50k','📜','50,000 Words','Read 50,000 words',()=>S.words>=50000,'vol'],
+['w100k','📕','100,000 Words','Read 100,000 words',()=>S.words>=100000,'vol'],
+['t1h','⏱️','One Hour','1 hour of reading',()=>S.secs>=3600,'vol'],
+['t5h','⌛','Five Hours','5 hours of reading',()=>S.secs>=18000,'vol'],
+['eye5','👁','Sharp Eyes','Eye-Span level 5',()=>S.dr.eye>=5,'drill'],
+['eye10','🦅','Eagle Eyes','Eye-Span level 10',()=>S.dr.eye>=10,'drill'],
+['eye15','🦉','Owl Vision','Eye-Span level 15',()=>S.dr.eye>=15,'drill'],
+['sch6','🔭','Table Master','Schulte level 6',()=>S.dr.sch>=6,'drill'],
+['scan6','🔍','Skim King','Word Scan level 6',()=>S.dr.scan>=6,'drill'],
+['sense6','💡','Quick Mind','Quick Sense level 6',()=>S.dr.sense>=6,'drill'],
+['all5','🌟','All-Rounder','Every drill at level 5+',()=>Math.min(S.dr.eye,S.dr.sch,S.dr.scan,S.dr.sense)>=5,'drill'],
+['base','📏','Starting Line','Take the baseline',()=>S.base,'course'],
+['c1','1️⃣','Eyes Awake','Clear stage 1',()=>S.stage>=1||S.done,'course'],
+['c3','3️⃣','Chunker','Clear stage 3',()=>S.stage>=3||S.done,'course'],
+['c5','5️⃣','Flash Reader','Clear stage 5',()=>S.stage>=5||S.done,'course'],
+['done','👑','BLUR Expert','Finish the course',()=>S.done,'course'],
+['plan1','✅','Plan Starter','Complete a daily plan',()=>S.planDays>=1,'plan'],
+['plan7','📆','Plan Pro','Complete 7 daily plans',()=>S.planDays>=7,'plan'],
+['plan30','🏆','Plan Legend','Complete 30 daily plans',()=>S.planDays>=30,'plan'],
+['own','📋','Real World','Read your own text',()=>S.ownReads>=1,'explore'],
+['long1','📄','Long Haul','Finish a long read',()=>S.longReads>=1,'explore'],
+['long10','📑','Marathoner','Finish 10 long reads',()=>S.longReads>=10,'explore'],
+['flash1','⚡','Flash Fan','Finish a read in flash mode',()=>S.flashReads>=1,'explore'],
+['t4','🎓','Deep Diver','Finish a Tier 4 read',()=>S.t4Reads>=1,'explore'],
+['back','💾','Safety Net','Export your progress code',()=>S.backed,'explore'],
+['lv5','⭐','Level 5','Reach level 5',()=>lvlOf(S.xp)>=5,'lvl'],
+['lv10','🌠','Level 10','Reach level 10',()=>lvlOf(S.xp)>=10,'lvl'],
+['xp5k','💎','5000 XP','Earn 5000 XP',()=>S.xp>=5000,'lvl']
+];
+function checkBadges(){
+  levelCheck();planCheck();
+  let ch=false;
+  BADGES.forEach(b=>{if(!S.badges.includes(b[0])&&b[4]()){S.badges.push(b[0]);ch=true;toast(`🏅 Badge: ${b[2]}`)}});
+  if(ch)save();
+}
+
+/* ---------- backup + intro ---------- */
+function exportCode(){
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  S.backed=true;save();checkBadges();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>toast('Progress code copied. Keep it somewhere safe.')).catch(()=>prompt('Copy your progress code:',code))}
+  else prompt('Copy your progress code:',code);
+}
+function importCode(){
+  const c=prompt('Paste your progress code:');if(!c)return;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));S=Object.assign(def(),o,{dr:Object.assign(def().dr,o.dr||{})});save();toast('Progress restored');home()}
+  catch(e){toast('That code did not work')}
+}
+function intro(i){
+  const C=[['Welcome to BLUR','A step-by-step course from slow reader to expert. You will fix three habits: re-reading, the inner voice, and seeing one word at a time.'],
+   ['Scored on understanding','Speed alone means nothing. After each passage you answer questions, and your score is <b>effective WPM</b>: speed × % understood. The game adapts your pace for you.'],
+   ['Your first step','Take a 2-minute baseline so the course fits you. Then just follow <b>Today\'s plan</b>. About 10 minutes a day is all it takes.']];
+  app.innerHTML=`<div style="text-align:center;margin-top:10vh"><div class="big">${['📖','🎯','🚀'][i]}</div><h1>${C[i][0]}</h1><p class="sub" style="font-size:16px;padding:0 8px">${C[i][1]}</p></div>
+  <button class="btn m" onclick="${i<2?`intro(${i+1})`:'introDone()'}">${i<2?'Next':'Let\'s go'}</button>`;
+}
+function introDone(){S.seenIntro=true;save();home()}
+
+/* ---------- your own text ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function ownScreen(){
+  if(!S.ownWpm)S.ownWpm=S.target;
+  app.innerHTML=`<div class="top"><h2>Your Text</h2><button class="btn g sm" style="width:auto;margin:0" onclick="home()">Back</button></div>
+  <div class="sub">Paste an article, email or book page and train on real reading. At least 30 words. Uses your reading style from the home screen (${S.style==='pacer'?'Pacer':'Flash'}).</div>
+  <textarea id="ot" placeholder="Paste text here...">${esc(S.own||'')}</textarea>
+  <div class="row" style="align-items:center;margin-top:10px"><button class="btn g sm" onclick="ownSp(-20)">−20</button><div style="text-align:center"><b class="c" id="ow" style="font-size:30px">${S.ownWpm}</b><div class="sub">WPM</div></div><button class="btn g sm" onclick="ownSp(20)">+20</button></div>
+  <button class="btn m" onclick="ownGo()">▶ Start</button>`;
+}
+function ownSp(d){S.ownWpm=Math.max(80,Math.min(1200,S.ownWpm+d));$('#ow').textContent=S.ownWpm;save()}
+function ownGo(){
+  const text=$('#ot').value.trim();
+  let words=text.split(/\s+/).filter(Boolean);
+  if(words.length<30){toast('Paste at least 30 words');return}
+  if(words.length>6000){words=words.slice(0,6000);toast('Using the first 6000 words')}
+  S.own=text.slice(0,20000);save();
+  cur={p:{t:'Your text',q:[]},mode:'own',words,i:0,paused:false,pausedMs:0,wpm:S.ownWpm,style:S.style,chunk:S.ownWpm<250?2:S.ownWpm<400?3:4,hum:false};
+  countdown(play);
+}
+function ownDone(){
+  clearTimeout(T);
+  app.innerHTML=`<h1>Finished!</h1><div class="card" style="text-align:center"><div class="sub">Speed</div><div class="big c">${cur.actual}</div><div class="sub">WPM · ${cur.words.length} words</div></div>
+  <div class="card"><b>How much did you take in?</b><div class="sub">Be honest. It tunes your next speed.</div>
+  ${[['All of it',1],['Most of it',0.75],['Some of it',0.5],['Very little',0.25]].map(x=>`<button class="btn g" onclick="ownRate(${x[1]})">${x[0]}</button>`).join('')}</div>`;
+}
+function ownRate(a){
+  const eff=Math.round(cur.actual*a);
+  S.hist.push({d:today(),w:cur.actual,a:Math.round(a*100),e:eff,s:'own'});if(S.hist.length>60)S.hist.shift();
+  S.ownReads++;S.xp+=Math.round(eff/10);bumpStreak();dayCheck();S.day.reads++;S.reads++;S.words+=cur.words.length;S.secs+=Math.round(cur.words.length/cur.actual*60);
+  let note;
+  if(a>=0.75){S.ownWpm=Math.min(1200,S.ownWpm+20);note=`Nice. Next time starts at <b class="c">${S.ownWpm} WPM</b>.`}
+  else if(a<=0.25){S.ownWpm=Math.max(80,S.ownWpm-20);note=`Too fast for this text. Easing to <b class="c">${S.ownWpm} WPM</b>.`}
+  else note=`Holding at <b class="c">${S.ownWpm} WPM</b>.`;
+  save();checkBadges();
+  app.innerHTML=`<div class="card" style="text-align:center"><h2>Logged</h2><p>${note}</p><div class="sub">${eff} effective WPM (self-rated, so it doesn't count toward ranks)</div></div>
+  <button class="btn" onclick="ownScreen()">Read more</button><button class="btn g" onclick="home()">Home</button>`;
+}
+
+/* ---------- quick sense drill ---------- */
+const SENSE=[['Water boils at a lower temperature on a high mountain.',1],['A week has seven days.',1],['The Moon orbits the Earth.',1],['Spiders have eight legs.',1],['Bats are mammals.',1],['The Pacific is the largest ocean on Earth.',1],['Sound travels faster in water than in air.',1],['Plants release oxygen during photosynthesis.',1],['Penguins cannot fly.',1],['A triangle has three sides.',1],['Diamonds are made of carbon.',1],['Mount Everest is the highest mountain above sea level.',1],['The heart pumps blood around the body.',1],['Honey can last for years without spoiling.',1],['Lightning is hotter than the surface of the Sun.',1],['Whales are a type of fish.',0],['The Sun orbits the Earth once a year.',0],['Humans normally have three lungs.',0],['Gold is lighter than water.',0],['Spiders are a kind of insect.',0],['The Sahara is a vast desert covered in ice.',0],['Sound travels faster than light.',0],['Bananas grow underground like potatoes.',0],['Australia lies entirely in the Northern Hemisphere.',0],['Ice is hotter than steam.',0],['The Great Wall of China is in Egypt.',0],['Cats are reptiles.',0],['A year has fourteen months.',0],['Metal never expands when it is heated.',0],['Most of the human body is made of solid rock.',0],['Because trains need precise schedules, standard time zones were adopted.',1],['Although the Moon looks bright, it makes no light of its own.',1],['Since oxygen is a metal, it is shiny and heavy.',0],['If you heat ice enough, it melts into liquid water.',1],['Unlike mammals, birds lay eggs.',1],['Rain falls upward from the ground into the clouds.',0]];
+function senseRound(){
+  const L=S.dr.sense,wpm=Math.min(900,240+L*30),it=SENSE[Math.floor(Math.random()*SENSE.length)],ws=it[0].split(' ');let i=0;
+  app.innerHTML=`${drillTop(`Quick Sense L${L} · ${wpm} WPM`)}<div class="flash" id="fl" style="font-size:38px">+</div>
+  <div class="sub" style="text-align:center">Score ${D.sc}/${D.tot} · Streak ${D.streak}/3 to level up</div><div id="op"></div>`;
+  const bind=()=>document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const right=(b.dataset.a==='1')===!!it[1];
+    document.querySelectorAll('.opt').forEach(x=>{x.onclick=null;if((x.dataset.a==='1')===!!it[1])x.classList.add('ok')});
+    D.tot++;dp('sense');
+    if(right){D.sc++;D.streak++;D.wrong=0;S.xp+=2;buzz(12);if(D.streak>=3){D.streak=0;levelUp('sense',1)}else save()}
+    else{b.classList.add('no');D.streak=0;D.wrong++;buzz([30,40,30]);if(D.wrong>=3){D.wrong=0;levelUp('sense',-1)}}
+    T=setTimeout(senseRound,1000);
+  });
+  const next=()=>{const f=$('#fl');if(!f)return;
+    if(i>=ws.length){f.textContent='True or false?';$('#op').innerHTML='<button class="opt" data-a="1">✅ True</button><button class="opt" data-a="0">❌ False</button>';bind();return}
+    const w=ws[i++];f.textContent=w;T=setTimeout(next,60000/wpm*delayMul(w))};
+  T=setTimeout(next,700);
+}
+
+/* ---------- guide ---------- */
+function guide(){
+  const wk=Math.min(3,Math.floor(S.stage/2)),W4=[
+   ['Week 1: Foundations','Stages 1-2 · aim 150 to 200 effective WPM','Goal: stop re-reading and quiet the inner voice. Do not chase speed. Hum, follow the pacer, and answer honestly. Do the Eye-Span drill every day even though it feels odd.'],
+   ['Week 2: Chunks and vision','Stages 3-4 · aim 250 to 300','Goal: see 3 words per glance. Add the Schulte table. Try Your Text once with a short article at a gentle speed.'],
+   ['Week 3: Flash and purpose','Stages 5-6 · aim 375 to 425','Goal: get comfortable with flash mode, and always set a mission before reading: what do I want to learn? Mix in long reads.'],
+   ['Week 4: Skim and sustain','Stages 7-8 · aim 475 to 525','Goal: shift gears. Fast through familiar ideas, slow for new ones. Read one real article daily with Your Text, and retake the baseline on day 28 to see your gain.']];
+  const card=(t,body,open)=>`<details class="card lesson" ${open?'open':''}><summary>${t}</summary>${body}</details>`;
+  app.innerHTML=`<div class="top"><h2>Guide & Plan</h2><button class="btn g sm" style="width:auto;margin:0" onclick="home()">Back</button></div>
+  <div class="sub">Tap a section to open it.</div>`+
+  card('🚀 Start here',`<p>BLUR trains three things: <b>no re-reading</b>, <b>a quieter inner voice</b>, and <b>wider glances</b>. Your score is effective WPM, speed × % understood, so real gains are the only gains that count.</p><p>Do <b>Today's plan</b> on the home screen. It takes about 10 minutes and builds the habit that matters most.</p>`,true)+
+  card('📅 Your 4-week roadmap',W4.map((w,i)=>`<div class="wk ${i===wk?'now':''}"><b>${w[0]}${i===wk?' 👈 you are here':''}</b><br><span class="sub">${w[1]}</span><p>${w[2]}</p></div>`).join('')+`<p><b>After week 4:</b> practise 3 times a week, read real books with Your Text, and retest your baseline monthly.</p>`,false)+
+  card('🗓️ A good daily routine',`<ul><li><b>2 min:</b> Eye-Span warm-up</li><li><b>5 min:</b> two passages at your training speed</li><li><b>3 min:</b> the stage's skill drill</li><li><b>1 min:</b> Quick Sense cool-down</li></ul><p>Short and daily beats long and rare. Sleep afterwards helps the learning stick.</p>`,false)+
+  card('🛠️ Stuck? Troubleshooting',`<ul><li><b>Score not rising:</b> if you sit at 60-79% the speed holds. Hum, follow the pacer, and keep drilling. Speed rises once you hit 80%+.</li><li><b>I understand less when faster:</b> normal. The sweet spot is the fastest speed where you still keep 80%.</li><li><b>I can't silence the inner voice:</b> hum or tap a beat. On dense text it will creep back, and that's okay.</li><li><b>Eyes tired or headache:</b> take a break, look far away for 20 seconds every 20 minutes, raise text size, lower screen brightness.</li><li><b>Flash feels too fast:</b> use the Pacer, or lower the speed in Your Text by 20-40 WPM.</li><li><b>I forget what I read:</b> set a mission first, and pause for 5 seconds after to recall the main idea.</li></ul>`,false)+
+  card('📚 How scores work',`<p>After a read: <b>80%+</b> correct speeds you up 10%, <b>60-79%</b> holds, <b>below 60%</b> slows you 10%. Stages clear when you hit the goal twice with 60%+ correct. Long reads (5 questions) measure you more accurately than short ones.</p>`,false)+
+  card('⚖️ Honest limits',`<p>Research reviews keep finding a trade-off: reading much faster than about 400-500 WPM usually costs understanding. Claims of 1,000+ WPM with full comprehension are mostly skimming. Skimming is a real skill, just not the same as reading. Your best gains here come from removing bad habits, which is fully achievable.</p>`,false)+
+  card('🔤 Glossary',`<ul><li><b>Regression:</b> going back to re-read.</li><li><b>Subvocalization:</b> the inner voice that says each word.</li><li><b>Fixation:</b> one pause of the eyes on text. Fewer, wider fixations means faster reading.</li><li><b>Eye span:</b> how many words you can take in per fixation.</li><li><b>Peripheral vision:</b> what you see around the point you look at.</li><li><b>RSVP:</b> flashing words one at a time in the same spot.</li><li><b>Focus letter:</b> the pink letter, where words are recognised fastest.</li><li><b>Skimming:</b> sampling text to get the gist.</li></ul>`,false);
+}
+
+/* ---------- stats ---------- */
+function stats(){
+  const h=S.hist.slice(-15),mx=Math.max(100,...h.map(x=>x.e));
+  const pts=h.map((x,i)=>`${h.length>1?i/(h.length-1)*300:150},${85-(x.e/mx)*75}`).join(' ');
+  const lv=lvlOf(S.xp),lo=60*(lv-1)*(lv-1),hi=60*lv*lv,lp=Math.round((S.xp-lo)/(hi-lo)*100);
+  const avgA=S.hist.length?Math.round(S.hist.filter(x=>x.s!=='own').reduce((a,x)=>a+x.a,0)/Math.max(1,S.hist.filter(x=>x.s!=='own').length)):0;
+  const mins=Math.round(S.secs/60);
+  app.innerHTML=`<div class="top"><h2>Stats</h2><button class="btn g sm" style="width:auto;margin:0" onclick="home()">Back</button></div>
+  <div class="card"><div class="row" style="align-items:center"><div><div class="big m" style="font-size:36px">Lv ${lv}</div></div><div style="flex:3"><b>${lvlTitle(lv)}</b><div class="sub">${S.xp} XP · ${hi-S.xp} to level ${lv+1}</div></div></div><div class="bar"><i style="width:${lp}%"></i></div></div>
+  <div class="card"><div class="sub">Effective WPM, last ${h.length||0} sessions</div>
+   ${h.length?`<svg viewBox="0 0 300 90" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#19e6ff" stroke-width="3"/></svg>`:'<p class="sub">No sessions yet.</p>'}</div>
+  <div class="card"><div class="sub" style="text-align:center;margin-bottom:6px">Last 30 days</div>${calDots(30)}</div>
+  <div class="row"><div class="card"><div class="sub">Best</div><div class="big c" style="font-size:30px">${S.bestEff}</div></div>
+  <div class="card"><div class="sub">Avg understanding</div><div class="big m" style="font-size:30px">${avgA}%</div></div></div>
+  <div class="row"><div class="card"><div class="sub">Reads</div><div class="big c" style="font-size:30px">${S.reads}</div></div>
+  <div class="card"><div class="sub">Words read</div><div class="big m" style="font-size:30px">${S.words>=1000?(S.words/1000).toFixed(1)+'k':S.words}</div></div></div>
+  <div class="row"><div class="card"><div class="sub">Time reading</div><div class="big c" style="font-size:30px">${mins}m</div></div>
+  <div class="card"><div class="sub">Plans done</div><div class="big m" style="font-size:30px">${S.planDays}</div></div></div>
+  <div class="row"><div class="card"><div class="sub">Eye-Span</div><div class="big c" style="font-size:30px">L${S.dr.eye}</div></div>
+  <div class="card"><div class="sub">Schulte</div><div class="big m" style="font-size:30px">L${S.dr.sch}</div></div></div>
+  <div class="row"><div class="card"><div class="sub">Word Scan</div><div class="big c" style="font-size:30px">L${S.dr.scan}</div></div>
+  <div class="card"><div class="sub">Quick Sense</div><div class="big m" style="font-size:30px">L${S.dr.sense}</div></div></div>
+  <div class="card"><b>Badges ${S.badges.length}/${BADGES.length}</b>${Object.keys(BCATS).map(c=>`<div class="sub" style="margin:12px 0 6px">${BCATS[c]}</div><div class="bdg">${BADGES.filter(b=>b[5]===c).map(b=>`<div class="bd ${S.badges.includes(b[0])?'on':'off'}">${b[1]} <b>${b[2]}</b><br><span class="sub">${b[3]}</span></div>`).join('')}</div>`).join('')}</div>
+  <div class="card"><b>Reality check</b><p class="sub">Normal adult reading is about 200-250 WPM. With training, 400-550 WPM with solid comprehension is realistic. Beyond ~700 you are mostly skimming. This game scores effective speed, so you can't fool it.</p></div>
+  <div class="card"><b>Recent sessions</b>${h.slice().reverse().map(x=>`<div class="sub">${x.d} · ${x.w} WPM · ${x.a}% · <b class="c">${x.e} eff</b> · ${x.s}</div>`).join('')||'<p class="sub">None yet.</p>'}</div>
+  <div class="card"><b>Back up your progress</b><p class="sub">Your data lives in this browser only. Copy a code to keep it safe or move to another device.</p>
+   <div class="row"><button class="btn g sm" onclick="exportCode()">Copy code</button><button class="btn g sm" onclick="importCode()">Restore code</button></div></div>
+  <button class="btn g sm" onclick="if(confirm('Erase all progress?')){S=def();save();home()}">Reset progress</button>`;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&cur.t0&&!cur.paused&&$('#pb')&&cur.i<cur.words.length)togglePause()});
+checkBadges();
+home();
+</script>
+</body>
+</html>
